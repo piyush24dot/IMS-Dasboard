@@ -1,0 +1,1102 @@
+<!-- Multi-Table Dashboard Partial -->
+{% if subscriber %}
+<div id="subscriber-main-view"
+    style="flex: 1; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; background: var(--bg-subscriber-main);">
+
+    <!-- Professional Top KPI Card -->
+    <div class="top-info-card"
+        style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; padding: 1rem; background: var(--bg-kpi-card); border-bottom: 1px solid var(--color-border);">
+        <!-- Identity -->
+        <div>
+            <div
+                style="font-size: 0.65rem; color: var(--text-kpi-label); font-weight: 700; text-transform: uppercase; margin-bottom: 0.25rem;">
+                Subscriber Identity</div>
+            <div style="font-size: 1.1rem; font-weight: 800; color: var(--text-kpi-value);">
+                {{ subscriber.cname }}
+            </div>
+            <div style="font-family: monospace; font-size: 0.75rem; color: var(--text-subscriber-name);">
+                MSISDN:
+                <span>
+                    {{ subscriber.msisdn }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Registration -->
+        <div>
+            <div
+                style="font-size: 0.65rem; color: var(--text-kpi-label); font-weight: 700; text-transform: uppercase; margin-bottom: 0.4rem;">
+                Registration Status</div>
+            <div style="margin-bottom: 0.4rem;">
+                <span class="grid-status {{ subscriber.reg_status|lower }}"
+                    style="font-size: 0.7rem; padding: 0.2rem 0.6rem;">{{ subscriber.reg_status }}</span>
+            </div>
+            <div style="font-size: 0.65rem; color: var(--text-kpi-label); font-family: monospace;">
+                <i class="ph ph-clock"></i> {{ subscriber.last_reg_time }}
+            </div>
+        </div>
+
+        <!-- Infrastructure -->
+        <div>
+            <div
+                style="font-size: 0.65rem; color: var(--text-kpi-label); font-weight: 700; text-transform: uppercase; margin-bottom: 0.25rem;">
+                Infrastructure</div>
+            <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-kpi-value);">
+                <i class="ph ph-cpu" style="color: #0d6efd;"></i> {{ subscriber.pod_node }}
+            </div>
+            <div style="display: flex; gap: 0.75rem; margin-top: 0.25rem;">
+                <div>
+                    <div style="font-size: 0.55rem; color: var(--text-kpi-label); text-transform: uppercase;">Operator
+                    </div>
+                    <div style="font-family: monospace; font-size: 0.65rem; color: var(--text-kpi-label);">
+                        {{ subscriber.operator_id }}
+                    </div>
+                </div>
+                <div>
+                    <div style="font-size: 0.55rem; color: var(--text-kpi-label); text-transform: uppercase;">Context
+                    </div>
+                    <div style="font-family: monospace; font-size: 0.65rem; color: var(--text-kpi-label);">
+                        {{ subscriber.context_id }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Regional -->
+        <div>
+            <div
+                style="font-size: 0.65rem; color: var(--text-kpi-label); font-weight: 700; text-transform: uppercase; margin-bottom: 0.25rem;">
+                Regional Context</div>
+            <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-kpi-value);">
+                <i class="ph ph-globe" style="color: #198754;"></i>
+                {{ subscriber.country_code }} [{{ subscriber.area_code }}]
+            </div>
+            <div style="margin-top: 0.25rem;">
+                <span
+                    style="font-size: 0.6rem; padding: 0.15rem 0.4rem; background: var(--bg-hover); border-radius: 3px; font-weight: 700; color: var(--text-main); border: 1px solid var(--color-border);">
+                    {{ subscriber.sub_type }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Adaptive Dashboard Grid -->
+    <div class="dashboard-grid-wrapper" x-data="draggableGrid">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 1rem;">
+            <!-- Search Bar -->
+            <div style="flex: 1; margin-right: 1rem; position: relative;">
+                <i class="ph ph-magnifying-glass"
+                    style="position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); color: var(--text-kpi-label);"></i>
+                <input type="text" x-model="searchQuery" placeholder="Find property..."
+                    style="width: 100%; padding: 0.5rem 0.8rem 0.5rem 2.2rem; border-radius: 6px; border: 1px solid var(--border-service-card); background: var(--bg-kpi-card); color: var(--text-kpi-value); font-size: 0.85rem; outline: none; transition: border-color 0.2s;"
+                    @focus="$el.style.borderColor = 'var(--color-primary)'"
+                    @blur="$el.style.borderColor = 'var(--border-service-card)'">
+                <button x-show="searchQuery" @click="searchQuery = ''"
+                    style="position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-kpi-label); cursor: pointer; padding: 0.2rem;">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+
+            <!-- View Switcher -->
+            <div
+                style="display: flex; gap: 0.5rem; margin-right: 1rem; background: var(--bg-kpi-card); padding: 0.2rem; border-radius: 8px; border: 1px solid var(--border-service-card);">
+                <button @click="setView('canvas')" :class="{'active-view': viewMode === 'canvas'}"
+                    style="padding: 0.4rem 0.6rem; border: none; border-radius: 6px; cursor: pointer; transition: all 0.2s;"
+                    :style="viewMode === 'canvas' ? 'background: var(--color-primary); color: white;' : 'background: transparent; color: var(--text-kpi-label);'">
+                    <i class="ph ph-squares-four" style="font-size: 1rem;"></i>
+                </button>
+                <button @click="setView('report')" :class="{'active-view': viewMode === 'report'}"
+                    style="padding: 0.4rem 0.6rem; border: none; border-radius: 6px; cursor: pointer; transition: all 0.2s;"
+                    :style="viewMode === 'report' ? 'background: var(--color-primary); color: white;' : 'background: transparent; color: var(--text-kpi-label);'">
+                    <i class="ph ph-list-dashes" style="font-size: 1rem;"></i>
+                </button>
+                <button @click="setView('diagnostic')" :class="{'active-view': viewMode === 'diagnostic'}"
+                    style="padding: 0.4rem 0.6rem; border: none; border-radius: 6px; cursor: pointer; transition: all 0.2s;"
+                    :style="viewMode === 'diagnostic' ? 'background: var(--color-primary); color: white;' : 'background: transparent; color: var(--text-kpi-label);'">
+                    <i class="ph ph-stethoscope" style="font-size: 1rem;"></i>
+                </button>
+            </div>
+
+            <!-- Density Toggle -->
+            <button @click="toggleDensity()"
+                style="background: transparent; border: 1px solid var(--border-service-card); border-radius: 6px; padding: 0.4rem 0.6rem; margin-right: 1rem; cursor: pointer; color: var(--text-kpi-label); transition: all 0.2s;"
+                :title="density === 'compact' ? 'Switch to Comfortable' : 'Switch to Compact'">
+                <i class="ph"
+                    :class="density === 'compact' ? 'ph-arrows-out-line-vertical' : 'ph-arrows-in-line-vertical'"
+                    style="font-size: 1rem;"></i>
+            </button>
+
+            <button @click="toggleLock()" x-show="viewMode === 'canvas'"
+                style="background: transparent; border: 1px solid var(--color-border); border-radius: 6px; padding: 0.5rem 0.8rem; font-size: 0.75rem; color: var(--text-kpi-label); cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s;"
+                :style="!locked ? 'border-color: var(--color-primary); color: var(--color-primary); background: rgba(var(--color-primary-rgb), 0.1);' : ''">
+                <i class="ph" :class="locked ? 'ph-lock-key' : 'ph-lock-key-open'"></i>
+                <span x-text="locked ? 'Customize Layout' : 'Done Customizing'">Customize Layout</span>
+            </button>
+        </div>
+
+        <div class="dashboard-grid dashboard-grid-base"
+            :class="{'view-report': viewMode === 'report', 'view-diagnostic': viewMode === 'diagnostic', 'density-compact': density === 'compact'}">
+            <!-- MMTEL Section -->
+            <div class="themed-table-container theme-mmtel" x-data="{ activeOnly: false }" data-id="mmtel-services"
+                style="background: var(--bg-service-card); border: 1px solid var(--border-service-card);">
+                <div class="table-header"
+                    style="display: flex; justify-content: space-between; align-items: center; color: var(--text-service-header);">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="ph ph-dots-six-vertical drag-handle" x-show="!locked"
+                            style="cursor: grab; color: var(--text-kpi-label);"></i>
+                        <span><i class="ph ph-phone-call"></i> MMTEL Services</span>
+                    </div>
+                    <button @click="activeOnly = !activeOnly" :class="{ 'active-filter': activeOnly }"
+                        style="background: var(--bg-filter-btn); border: 1px solid var(--border-filter-btn); color: var(--text-filter-btn); border-radius: 20px; padding: 0.15rem 0.7rem; font-size: 0.65rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.3rem; font-weight: 600;">
+                        <i class="ph" :class="activeOnly ? 'ph-funnel-fill' : 'ph-funnel'"
+                            style="font-size: 0.75rem;"></i>
+                        <span x-text="activeOnly ? 'Active Only' : 'All'">All</span>
+                    </button>
+                </div>
+                <table class="themed-table">
+                    {% for f in subscriber.mmtel_features %}
+                    <tr x-show="(!activeOnly || '{{ f.status }}' === 'ACTIVE') && matchService('{{ f.label|escapejs }}')"
+                        x-transition.duration.300ms>
+                        <td class="param-col">
+                            <div style="font-weight: 700; color: var(--grid-text-main);">{{ f.label }}</div>
+                        </td>
+                        <td class="val-col">
+                            {% if f.is_forwarding and f.status == 'ACTIVE' %}
+                            {{ f.val }}
+                            {% elif f.is_forwarding %}
+                            <span style="opacity: 0.3;">Not Active</span>
+                            {% endif %}
+                        </td>
+                        <td class="status-col"><span class="grid-status {{ f.status|lower }}">{{ f.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                    <tr x-show="activeOnly && $el.parentNode.querySelectorAll('tr[x-show]:not([style*=\'display: none\'])').length === 0"
+                        style="display: none;">
+                        <td colspan="3"
+                            style="text-align: center; padding: 1.5rem; color: var(--text-kpi-label); font-size: 0.8rem; font-style: italic;">
+                            No active features found.
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- SIP Section -->
+            <div class="themed-table-container theme-sip" x-data="{ activeOnly: false }" data-id="sip-services"
+                style="background: var(--bg-service-card); border: 1px solid var(--border-service-card);">
+                <div class="table-header"
+                    style="display: flex; justify-content: space-between; align-items: center; color: var(--text-service-header);">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="ph ph-dots-six-vertical drag-handle" x-show="!locked"
+                            style="cursor: grab; color: var(--text-kpi-label);"></i>
+                        <span><i class="ph ph-broadcast"></i> SIP-Services</span>
+                    </div>
+                    <button @click="activeOnly = !activeOnly" :class="{ 'active-filter': activeOnly }"
+                        style="background: var(--bg-filter-btn); border: 1px solid var(--border-filter-btn); color: var(--text-filter-btn); border-radius: 20px; padding: 0.15rem 0.7rem; font-size: 0.65rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.3rem; font-weight: 600;">
+                        <i class="ph" :class="activeOnly ? 'ph-funnel-fill' : 'ph-funnel'"
+                            style="font-size: 0.75rem;"></i>
+                        <span x-text="activeOnly ? 'Active Only' : 'All'">All</span>
+                    </button>
+                </div>
+                <table class="themed-table">
+                    {% for f in subscriber.sip_features %}
+                    <tr x-show="(!activeOnly || '{{ f.status }}' === 'ACTIVE') && matchService('{{ f.label|escapejs }}')"
+                        x-transition.duration.300ms>
+                        <td class="param-col">
+                            <div style="font-weight: 700; color: var(--grid-text-main);">{{ f.label }}</div>
+                        </td>
+                        <td class="val-col">
+                            {% if f.is_forwarding and f.status == 'ACTIVE' %}
+                            {{ f.val }}
+                            {% elif f.is_forwarding %}
+                            <span style="opacity: 0.3;">Not Active</span>
+                            {% endif %}
+                        </td>
+                        <td class="status-col"><span class="grid-status {{ f.status|lower }}">{{ f.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                    <tr x-show="activeOnly && $el.parentNode.querySelectorAll('tr[x-show]:not([style*=\'display: none\'])').length === 0"
+                        style="display: none;">
+                        <td colspan="3"
+                            style="text-align: center; padding: 1.5rem; color: var(--text-kpi-label); font-size: 0.8rem; font-style: italic;">
+                            No active features found.
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- VAS Section -->
+            <div class="themed-table-container theme-vas" x-data="{ activeOnly: false }" data-id="vas-services"
+                style="background: var(--bg-service-card); border: 1px solid var(--border-service-card);">
+                <div class="table-header"
+                    style="display: flex; justify-content: space-between; align-items: center; color: var(--text-service-header);">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="ph ph-dots-six-vertical drag-handle" x-show="!locked"
+                            style="cursor: grab; color: var(--text-kpi-label);"></i>
+                        <span><i class="ph ph-sparkle"></i> Value Added Services</span>
+                    </div>
+                    <button @click="activeOnly = !activeOnly" :class="{ 'active-filter': activeOnly }"
+                        style="background: var(--bg-filter-btn); border: 1px solid var(--border-filter-btn); color: var(--text-filter-btn); border-radius: 20px; padding: 0.15rem 0.7rem; font-size: 0.65rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.3rem; font-weight: 600;">
+                        <i class="ph" :class="activeOnly ? 'ph-funnel-fill' : 'ph-funnel'"
+                            style="font-size: 0.75rem;"></i>
+                        <span x-text="activeOnly ? 'Active Only' : 'All'">All</span>
+                    </button>
+                </div>
+                <table class="themed-table">
+                    {% for f in subscriber.vas_features %}
+                    <tr x-show="(!activeOnly || '{{ f.status }}' === 'ACTIVE') && matchService('{{ f.label|escapejs }}')"
+                        x-transition.duration.300ms>
+                        <td class="param-col">
+                            <div style="font-weight: 700; color: var(--grid-text-main);">{{ f.label }}</div>
+                        </td>
+                        <td class="val-col">
+                            {% if f.is_forwarding and f.status == 'ACTIVE' %}
+                            {{ f.val }}
+                            {% elif f.is_forwarding %}
+                            <span style="opacity: 0.3;">Not Active</span>
+                            {% endif %}
+                        </td>
+                        <td class="status-col"><span class="grid-status {{ f.status|lower }}">{{ f.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                    <tr x-show="activeOnly && $el.parentNode.querySelectorAll('tr[x-show]:not([style*=\'display: none\'])').length === 0"
+                        style="display: none;">
+                        <td colspan="3"
+                            style="text-align: center; padding: 1.5rem; color: var(--text-kpi-label); font-size: 0.8rem; font-style: italic;">
+                            No active features found.
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- CAMEL Section -->
+            <div class="themed-table-container theme-camel" x-data="{ activeOnly: false }" data-id="camel-services"
+                style="background: var(--bg-service-card); border: 1px solid var(--border-service-card);">
+                <div class="table-header"
+                    style="display: flex; justify-content: space-between; align-items: center; color: var(--text-service-header);">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="ph ph-dots-six-vertical drag-handle" x-show="!locked"
+                            style="cursor: grab; color: var(--text-kpi-label);"></i>
+                        <span><i class="ph ph-gear"></i> IMS CAMEL Specs</span>
+                    </div>
+                    <button @click="activeOnly = !activeOnly" :class="{ 'active-filter': activeOnly }"
+                        style="background: var(--bg-filter-btn); border: 1px solid var(--border-filter-btn); color: var(--text-filter-btn); border-radius: 20px; padding: 0.15rem 0.7rem; font-size: 0.65rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.3rem; font-weight: 600;">
+                        <i class="ph" :class="activeOnly ? 'ph-funnel-fill' : 'ph-funnel'"
+                            style="font-size: 0.75rem;"></i>
+                        <span x-text="activeOnly ? 'Active Only' : 'All'">All</span>
+                    </button>
+                </div>
+                <table class="themed-table">
+                    {% for f in subscriber.camel_features %}
+                    <tr x-show="(!activeOnly || '{{ f.status }}' === 'ACTIVE') && matchService('{{ f.label|escapejs }}')"
+                        x-transition.duration.300ms>
+                        <td class="param-col">
+                            <div style="font-weight: 700; color: var(--grid-text-main);">{{ f.label }}</div>
+                        </td>
+                        <td class="val-col">
+                            {% if f.is_forwarding and f.status == 'ACTIVE' %}
+                            {{ f.val }}
+                            {% elif f.is_forwarding %}
+                            <span style="opacity: 0.3;">Not Active</span>
+                            {% endif %}
+                        </td>
+                        <td class="status-col"><span class="grid-status {{ f.status|lower }}">{{ f.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                    <tr x-show="activeOnly && $el.parentNode.querySelectorAll('tr[x-show]:not([style*=\'display: none\'])').length === 0"
+                        style="display: none;">
+                        <td colspan="3"
+                            style="text-align: center; padding: 1.5rem; color: var(--text-kpi-label); font-size: 0.8rem; font-style: italic;">
+                            No active features found.
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- IMS ODB Section -->
+            <div class="themed-table-container theme-odb" x-data="{ activeOnly: false }" data-id="odb-services"
+                style="background: var(--bg-service-card); border: 1px solid var(--border-service-card);position: relative;">
+                <div class="table-header"
+                    style="display: flex; justify-content: space-between; align-items: center; color: var(--text-service-header); border-bottom: 2px solid #ef4444;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="ph ph-dots-six-vertical drag-handle" x-show="!locked"
+                            style="cursor: grab; color: #ef4444;"></i>
+                        <span style="color: #ef4444;"><i class="ph ph-shield-slash"></i> IMS ODB</span>
+                    </div>
+                    <button @click="activeOnly = !activeOnly" :class="{ 'active-filter': activeOnly }"
+                        style="background: var(--bg-filter-btn); border: 1px solid var(--border-filter-btn); color: var(--text-filter-btn); border-radius: 20px; padding: 0.15rem 0.7rem; font-size: 0.65rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.3rem; font-weight: 600;">
+                        <i class="ph" :class="activeOnly ? 'ph-funnel-fill' : 'ph-funnel'"
+                            style="font-size: 0.75rem;"></i>
+                        <span x-text="activeOnly ? 'Active Only' : 'All'">All</span>
+                    </button>
+                </div>
+                <table class="themed-table">
+                    {% for f in subscriber.odb_features %}
+                    <tr x-show="(!activeOnly || '{{ f.status }}' === 'ACTIVE') && matchService('{{ f.label|escapejs }}')"
+                        x-transition.duration.300ms>
+                        <td class="param-col">
+                            <div style="font-weight: 700; color: var(--grid-text-main);">{{ f.label }}</div>
+                        </td>
+                        <td class="val-col" style="position: relative; cursor: help;">
+                            <span class="odb-value" style="font-family: monospace; font-weight: 700;">{{ f.val }}</span>
+                            <!-- Tooltip -->
+                            <div class="odb-tooltip">
+                                {{ f.desc }}
+                            </div>
+                        </td>
+                        <td class="status-col"><span class="grid-status {{ f.status|lower }}">{{ f.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                    <tr x-show="activeOnly && $el.parentNode.querySelectorAll('tr[x-show]:not([style*=\'display: none\'])').length === 0"
+                        style="display: none;">
+                        <td colspan="3"
+                            style="text-align: center; padding: 1.5rem; color: var(--text-kpi-label); font-size: 0.8rem; font-style: italic;">
+                            No active features found.
+                        </td>
+                    </tr>
+                </table>
+
+                <style>
+                    .theme-odb .val-col:hover .odb-tooltip {
+                        opacity: 1;
+                        visibility: visible;
+                        transform: translateY(0);
+                    }
+
+                    .odb-tooltip {
+                        opacity: 0;
+                        visibility: hidden;
+                        position: absolute;
+                        bottom: 100%;
+                        left: 50%;
+                        transform: translateX(-50%) translateY(5px);
+                        background: var(--bg-tooltip, #1e293b);
+                        color: var(--text-tooltip, #fff);
+                        padding: 0.5rem 0.75rem;
+                        border-radius: 6px;
+                        font-size: 0.75rem;
+                        white-space: nowrap;
+                        z-index: 10;
+                        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+                        transition: all 0.2s ease;
+                        pointer-events: none;
+                    }
+
+                    .theme-odb .table-header {
+                        border-bottom-color: #ef4444 !important;
+                    }
+                </style>
+            </div>
+        </div>
+
+        <!-- Connectivity Status Bar -->
+        <div
+            style="padding: 0.75rem 1.5rem; background: var(--bg-kpi-card); border-top: 1px solid var(--color-border); display: flex; align-items: center; justify-content: space-between;">
+            <div style="font-size: 0.75rem; color: var(--text-kpi-label);">
+                <i class="ph ph-check-circle" style="color: var(--grid-accent-active-text);"></i> Database Integrated:
+                tas_db (PostgreSQL)
+            </div>
+            <button hx-get="{% url 'test_db_connection' %}" hx-target="#db-test-result" hx-indicator="#db-loader"
+                class="mono-badge clickable"
+                style="cursor: pointer; background: var(--bg-subscriber-main); border: 1px solid var(--color-border); font-size: 0.7rem; color: var(--text-kpi-value);">
+                Quick Connectivity Check
+                <span id="db-loader" class="htmx-indicator"><i class="ph ph-spinner ph-spin"></i></span>
+            </button>
+        </div>
+        <div id="db-test-result" style="padding: 0 1.5rem; background: var(--bg-kpi-card);"></div>
+    </div>
+    {% elif query %}
+    <div id="subscriber-not-found"
+        style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg-subscriber-main); padding: 4rem 2rem; text-align: center; min-height: 80vh;">
+        <div
+            style="background: #fee2e2; width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+            <i class="ph ph-user-minus" style="font-size: 2.5rem; color: #ef4444;"></i>
+        </div>
+        <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--text-service-header); margin-bottom: 0.5rem;">
+            Subscriber Not Found</h2>
+        <p style="color: var(--text-kpi-label); max-width: 400px; margin-bottom: 3rem; line-height: 1.6;">
+            The MSISDN <strong style="color: var(--text-subscriber-name);">{{ query }}</strong> could not be located.
+            Please
+            verify the number
+            and try again.
+        </p>
+
+        <!-- Centered Search for Retry -->
+        <div style="position: relative; width: 100%; max-width: 550px; margin-bottom: 2.5rem;">
+            <i class="ph ph-magnifying-glass"
+                style="position: absolute; left: 1.5rem; top: 50%; transform: translateY(-50%); color: var(--text-kpi-label); font-size: 1.25rem;"></i>
+            <input type="text" name="q" placeholder="Enter MSISDN again..." hx-get="{% url 'subscribers' %}"
+                hx-trigger="keyup changed delay:800ms" hx-target="#subscriber-container" hx-push-url="true"
+                style="width: 100%; padding: 1.2rem 1.5rem 1.2rem 3.5rem; font-size: 1.1rem; border-radius: 12px; border: 2px solid #ef4444; background: var(--bg-kpi-card); color: var(--text-kpi-value); outline: none; box-shadow: var(--shadow-md);">
+        </div>
+
+        <!-- Previous Searches inside Not Found -->
+        {% if recent_searches %}
+        <div style="width: 100%; max-width: 600px; margin-bottom: 2rem;">
+            <div
+                style="font-size: 0.7rem; font-weight: 700; color: var(--text-kpi-label); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem;">
+                Previous Searches</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center;">
+                {% for item in recent_searches %}
+                <button hx-get="{% url 'subscribers' %}?q={{ item.query }}" hx-target="#subscriber-container"
+                    hx-push-url="true"
+                    style="padding: 0.5rem 1rem; background: var(--bg-kpi-card); border: 1px solid var(--border-service-card); border-radius: 8px; font-size: 0.8rem; color: var(--text-kpi-label); font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s;">
+                    <i class="ph ph-clock" style="color: var(--text-kpi-label);"></i> {{ item.query }}
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Diagnostic Footer for Not Found -->
+        <div
+            style="margin-top: 1rem; padding-top: 2rem; border-top: 1px solid var(--border-service-card); width: 100%; max-width: 600px;">
+            <button hx-get="{% url 'test_db_connection' %}" hx-target="#db-test-result-nf" hx-indicator="#db-loader-nf"
+                style="cursor: pointer; background: var(--bg-kpi-card); border: 1px solid var(--border-service-card); border-radius: 8px; padding: 0.6rem 1.25rem; font-size: 0.8rem; color: var(--text-kpi-label); display: flex; align-items: center; gap: 0.6rem; margin: 0 auto; transition: all 0.2s;">
+                <i class="ph ph-plug-connect"></i> Verify System Connectivity
+                <span id="db-loader-nf" class="htmx-indicator"><i class="ph ph-spinner ph-spin"></i></span>
+            </button>
+            <div id="db-test-result-nf" style="margin-top: 1rem; text-align: left;"></div>
+        </div>
+    </div>
+    {% else %}
+    <div class="hero-search-container" x-data="{
+    advancedOpen: false,
+    filters: [{ field: 'pod_name', value: '' }],
+    results: [],
+    searched: false,
+    loading: false,
+    page: 1,
+    pageSize: 20,
+    totalCount: 0,
+    totalPages: 0,
+    aggByType: [],
+    aggByPod: [],
+    chartInstances: {},
+    fields: [
+        { label: 'Infrastructure: Pod Name', value: 'pod_name' },
+        { label: 'Infrastructure: Registration State', value: 'reg_state' },
+        { label: 'Subscriber Type', value: 'subs_type' },
+        { label: 'Country Code', value: 'country_code' },
+        { label: 'SIP: Video Telephony (VT)', value: 'sip_vt' },
+        { label: 'SIP: Incoming Barring (ICB)', value: 'sip_icb' },
+        { label: 'SIP: ACR (Anonymous Rejection)', value: 'sip_acr' },
+        { label: 'SIP: DND (Do Not Disturb)', value: 'sip_dnd' },
+        { label: 'SIP: CNAP (Name Presentation)', value: 'sip_cnap' },
+        { label: 'SIP: PRBT (Ring Back Tone)', value: 'sip_prbt' },
+        { label: 'MMTEL: CFU (Call Forwarding Unconditional)', value: 'mmtel_cfu' },
+        { label: 'MMTEL: CFB (Call Forwarding Busy)', value: 'mmtel_cfb' },
+        { label: 'MMTEL: CFNA (Call Forwarding No Answer)', value: 'mmtel_cfna' },
+        { label: 'MMTEL: CFNR (Call Forwarding Not Reachable)', value: 'mmtel_cfnr' },
+        { label: 'MMTEL: CW (Call Waiting)', value: 'mmtel_cw' },
+        { label: 'MMTEL: Conference', value: 'mmtel_conf' },
+        { label: 'MMTEL: OIP (Originating ID Presentation)', value: 'mmtel_oip' },
+        { label: 'MMTEL: OIR (Originating ID Restriction)', value: 'mmtel_oir' },
+        { label: 'MMTEL: TIP (Terminating ID Presentation)', value: 'mmtel_tip' },
+        { label: 'MMTEL: TIR (Terminating ID Restriction)', value: 'mmtel_tir' },
+        { label: 'ODB: Incoming Barring', value: 'odb_incoming' },
+        { label: 'ODB: Outgoing Barring', value: 'odb_outgoing' },
+        { label: 'CAMEL: Provisioned', value: 'camel_phase' }
+    ],
+    async submitQuery() {
+        this.loading = true;
+        this.searched = true;
+        this.results = [];
+        try {
+            const activeFilters = this.filters.filter(f => String(f.value).trim() !== '');
+            if (activeFilters.length === 0) {
+                this.loading = false;
+                return;
+            }
+            
+            const response = await fetch('/api/analytics/query', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.cookie.split('; ').find(row => row.startsWith('csrftoken_v4='))?.split('=')[1]
+                },
+                body: JSON.stringify({
+                    filters: activeFilters,
+                    page: this.page,
+                    page_size: this.pageSize
+                })
+            });
+            const data = await response.json();
+            this.results = data.results || [];
+            this.totalCount = data.total_count || 0;
+            this.totalPages = data.total_pages || 0;
+            this.page = data.page || 1;
+            this.aggByType = data.agg_by_type || [];
+            this.aggByPod = data.agg_by_pod || [];
+            this.$nextTick(() => this.renderCharts());
+        } catch (e) {
+            console.error('Search error:', e);
+        } finally {
+            this.loading = false;
+        }
+    },
+    goToPage(n) {
+        if (n < 1 || n > this.totalPages || n === this.page) return;
+        this.page = n;
+        this.submitQuery();
+    },
+    changePageSize(size) {
+        this.pageSize = parseInt(size);
+        this.page = 1;
+        this.submitQuery();
+    },
+    paginationRange() {
+        const total = this.totalPages;
+        const current = this.page;
+        const delta = 2;
+        const range = [];
+        const rangeWithDots = [];
+        let l;
+
+        for (let i = 1; i <= total; i++) {
+            if (i === 1 || i === total || (i >= current - delta && i <= current + delta)) {
+                range.push(i);
+            }
+        }
+
+        for (let i of range) {
+            if (l) {
+                if (i - l === 2) {
+                    rangeWithDots.push(l + 1);
+                } else if (i - l !== 1) {
+                    rangeWithDots.push('...');
+                }
+            }
+            rangeWithDots.push(i);
+            l = i;
+        }
+        return rangeWithDots;
+    },
+    renderCharts() {
+        const loadAndRender = () => {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+            const chartColors = ['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ef4444','#06b6d4','#ec4899','#14b8a6','#f97316','#6366f1'];
+
+            // Destroy old instances
+            Object.values(this.chartInstances).forEach(c => c && c.destroy());
+            this.chartInstances = {};
+
+            // Type Distribution Doughnut
+            const typeEl = document.getElementById('qb-chart-type');
+            if (typeEl && this.aggByType.length > 0) {
+                this.chartInstances.type = new Chart(typeEl.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: this.aggByType.map(d => d.label),
+                        datasets: [{ data: this.aggByType.map(d => d.value), backgroundColor: chartColors.slice(0, this.aggByType.length), borderWidth: 0 }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        cutout: '65%',
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: textColor, font: { size: 11 }, padding: 12, usePointStyle: true, pointStyleWidth: 8 } }
+                        }
+                    }
+                });
+            }
+
+            // Pod Distribution Bar
+            const podEl = document.getElementById('qb-chart-pod');
+            if (podEl && this.aggByPod.length > 0) {
+                this.chartInstances.pod = new Chart(podEl.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: this.aggByPod.map(d => d.label),
+                        datasets: [{
+                            label: 'Subscribers',
+                            data: this.aggByPod.map(d => d.value),
+                            backgroundColor: chartColors.slice(0, this.aggByPod.length).map(c => c + '99'),
+                            borderColor: chartColors.slice(0, this.aggByPod.length),
+                            borderWidth: 1.5,
+                            borderRadius: 6,
+                            barPercentage: 0.7
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true, maintainAspectRatio: false,
+                        scales: {
+                            x: { grid: { color: isDark ? '#1e293b' : '#f1f5f9' }, ticks: { color: textColor, font: { size: 11 } } },
+                            y: { grid: { display: false }, ticks: { color: textColor, font: { size: 11, weight: 600 } } }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+        };
+
+        // Load Chart.js dynamically if not loaded
+        if (typeof Chart === 'undefined') {
+            const s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+            s.onload = () => loadAndRender();
+            document.head.appendChild(s);
+        } else {
+            loadAndRender();
+        }
+    },
+    addFilter() {
+        this.filters.push({ field: 'pod_name', value: '' });
+    },
+    removeFilter(index) {
+        this.filters.splice(index, 1);
+        if (this.filters.length === 0) this.addFilter();
+    }
+}" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem; background: var(--bg-subscriber-main); min-height: 80vh;"
+        :style="searched ? 'align-items: stretch; justify-content: flex-start; padding: 2rem;' : ''">
+
+        <!-- Hero Header -->
+        <div style="margin-bottom: 2rem; text-align: center;" x-show="!searched" x-transition>
+            <i class="ph ph-briefcase" style="font-size: 4.5rem; color: var(--color-primary); opacity: 0.2;"></i>
+        </div>
+        <h1 x-show="!searched" x-transition
+            style="margin-bottom: 1rem; font-size: 2.2rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.02em; text-align: center;">
+            Subscriber Explorer</h1>
+        <p x-show="!searched" x-transition
+            style="color: var(--text-kpi-label); margin-bottom: 3.5rem; font-size: 1.1rem; text-align: center;">
+            Enter an MSISDN or use Advanced Analytics to find specific cohorts.</p>
+
+        <!-- Main Search Interface -->
+        <div style="width: 100%; display: flex; flex-direction: column; gap: 1rem; align-items: center;"
+            :style="!searched ? 'max-width: 800px; margin: 0 auto;' : 'max-width: 100%;'">
+
+            <!-- Standard Search -->
+            <div x-show="!advancedOpen" x-transition
+                style="position: relative; width: 100%; max-width: 550px; box-shadow: var(--shadow-lg);">
+                <i class="ph ph-magnifying-glass"
+                    style="position: absolute; left: 1.5rem; top: 50%; transform: translateY(-50%); color: var(--text-kpi-label); font-size: 1.25rem;"></i>
+                <input type="text" name="q" placeholder="Search MSISDN (e.g. 919876543210)..."
+                    hx-get="{% url 'subscribers' %}" hx-trigger="keyup changed delay:800ms"
+                    hx-target="#subscriber-container" hx-push-url="true"
+                    style="width: 100%; padding: 1.4rem 1.5rem 1.4rem 3.8rem; font-size: 1.1rem; border-radius: 12px; background: var(--bg-kpi-card); outline: none; border: 2px solid var(--color-primary); color: var(--text-kpi-value);">
+            </div>
+
+            <!-- Toggle Button -->
+            <button @click="advancedOpen = !advancedOpen"
+                style="background: transparent; border: none; color: var(--color-primary); font-weight: 600; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem;">
+                <i class="ph" :class="advancedOpen ? 'ph-caret-up' : 'ph-caret-down'"></i>
+                <span x-text="advancedOpen ? 'Switch to Basic Search' : 'Advanced Analytics & Query Builder'"></span>
+            </button>
+
+            <!-- Sentence Builder UI -->
+            <div x-show="advancedOpen" x-transition
+                style="width: 100%; background: var(--bg-kpi-card); border: 1px solid var(--border-service-card); border-radius: 16px; padding: 2rem; box-shadow: var(--shadow-xl);">
+
+                <div
+                    style="margin-bottom: 1.5rem; font-size: 1.1rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="ph ph-magic-wand" style="color: var(--color-primary);"></i> Query Builder
+                </div>
+
+                <!-- Filter Rows -->
+                <template x-for="(filter, index) in filters" :key="index">
+                    <div
+                        style="display: flex; gap: 0.75rem; margin-bottom: 1rem; align-items: center; flex-wrap: wrap;">
+                        <span style="font-weight: 600; color: var(--text-kpi-label); min-width: 40px;"
+                            x-text="index === 0 ? 'Find' : (index > 0 && filters[index].field && filters[index].field === filters[index-1].field ? 'OR' : 'AND')"></span>
+
+                        <!-- Field Select -->
+                        <select x-model="filter.field" @change="filter.value = (
+                                ['sip_acr', 'sip_dnd', 'mmtel_cfu', 'mmtel_cfb', 'mmtel_cfna', 'mmtel_cfnr'].includes(filter.field) ? 'inactive' : 
+                                (filter.field === 'sip_vt' ? '0' : 
+                                (filter.field === 'reg_state' ? 'Registered' :
+                                (['mmtel_conf', 'mmtel_cw', 'mmtel_oip', 'mmtel_oir', 'mmtel_tip', 'mmtel_tir', 'sip_icb', 'sip_cnap', 'sip_prbt'].includes(filter.field) ? 'false' : '')))
+                            )"
+                            style="padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-service-card); background: var(--bg-subscriber-main); color: var(--text-kpi-value);">
+                            <template x-for="f in fields" :key="f.value">
+                                <option :value="f.value" x-text="f.label"></option>
+                            </template>
+                        </select>
+
+                        <span style="color: var(--text-kpi-label);">is</span>
+
+                        <!-- Dynamic Input based on Field -->
+
+                        <!-- Pod Name Dropdown -->
+                        <template x-if="filter.field === 'pod_name'">
+                            <select x-model="filter.value"
+                                style="flex: 1; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-service-card); background: var(--bg-subscriber-main); color: var(--text-kpi-value);">
+                                <option value="">Select Pod...</option>
+                                {% for pod in pod_list %}
+                                <option value="{{ pod }}">{{ pod }}</option>
+                                {% endfor %}
+                            </select>
+                        </template>
+
+                        <!-- Registration State Dropdown -->
+                        <template x-if="filter.field === 'reg_state'">
+                            <select x-model="filter.value"
+                                style="flex: 1; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-service-card); background: var(--bg-subscriber-main); color: var(--text-kpi-value);">
+                                <option value="Registered">Registered</option>
+                                <option value="Unregistered">Unregistered</option>
+                            </select>
+                        </template>
+
+                        <!-- Subs Type Dropdown -->
+                        <template x-if="filter.field === 'subs_type'">
+                            <select x-model="filter.value"
+                                style="flex: 1; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-service-card); background: var(--bg-subscriber-main); color: var(--text-kpi-value);">
+                                <option value="">Select Type...</option>
+                                <optgroup label="LTE">
+                                    <option value="11">LTE Prepaid</option>
+                                    <option value="12">LTE Postpaid</option>
+                                    <option value="13">LTE VPN-Prepaid</option>
+                                    <option value="14">LTE VPN-Postpaid</option>
+                                </optgroup>
+                                <optgroup label="Army">
+                                    <option value="21">Army Prepaid</option>
+                                    <option value="22">Army Postpaid</option>
+                                    <option value="23">Army VPN-Prepaid</option>
+                                    <option value="24">Army VPN-Postpaid</option>
+                                </optgroup>
+                                <optgroup label="FTTH">
+                                    <option value="31">FTTH Prepaid</option>
+                                    <option value="32">FTTH Postpaid</option>
+                                    <option value="33">FTTH VPN-Prepaid</option>
+                                    <option value="34">FTTH VPN-Postpaid</option>
+                                </optgroup>
+                                <optgroup label="LMG">
+                                    <option value="41">LMG Prepaid</option>
+                                    <option value="42">LMG Postpaid</option>
+                                    <option value="43">LMG VPN-Prepaid</option>
+                                    <option value="44">LMG VPN-Postpaid</option>
+                                </optgroup>
+                                <optgroup label="M2M">
+                                    <option value="51">M2M Prepaid</option>
+                                    <option value="52">M2M Postpaid</option>
+                                </optgroup>
+                            </select>
+                        </template>
+
+                        <!-- ODB Incoming Dropdown -->
+                        <template x-if="filter.field === 'odb_incoming'">
+                            <select x-model="filter.value"
+                                style="flex: 1; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-service-card); background: var(--bg-subscriber-main); color: var(--text-kpi-value);">
+                                <option value="">Select Barrier...</option>
+                                <option value="0">All Incoming Calls Barred</option>
+                                <option value="1">Incoming Barred when Roaming</option>
+                            </select>
+                        </template>
+
+                        <!-- ODB Outgoing Dropdown -->
+                        <template x-if="filter.field === 'odb_outgoing'">
+                            <select x-model="filter.value"
+                                style="flex: 1; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-service-card); background: var(--bg-subscriber-main); color: var(--text-kpi-value);">
+                                <option value="">Select Barrier...</option>
+                                <option value="0">All Outgoing Calls Barred</option>
+                                <option value="1">International Outgoing Barred</option>
+                                <option value="2">International Barred (Except Home PLMN)</option>
+                                <option value="3">Outgoing Barred when Roaming</option>
+                            </select>
+                        </template>
+
+                        <!-- Service Checkboxes (Generic Boolean true/false) -->
+                        <template
+                            x-if="['sip_icb', 'sip_cnap', 'sip_prbt', 'mmtel_cw', 'mmtel_conf', 'mmtel_oip', 'mmtel_oir', 'mmtel_tip', 'mmtel_tir'].includes(filter.field)">
+                            <div style="flex: 1; display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="checkbox" x-model="filter.value" :id="'chk-' + index" true-value="true"
+                                    false-value="false"
+                                    style="width: 1.2rem; height: 1.2rem; accent-color: var(--color-primary);">
+                                <label :for="'chk-' + index"
+                                    style="color: var(--text-kpi-value); cursor: pointer;">Enabled</label>
+                            </div>
+                        </template>
+
+                        <!-- VT Specific Checkbox (1/0) -->
+                        <template x-if="filter.field === 'sip_vt'">
+                            <div style="flex: 1; display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="checkbox" x-model="filter.value" :id="'chk-' + index" true-value="1"
+                                    false-value="0"
+                                    style="width: 1.2rem; height: 1.2rem; accent-color: var(--color-primary);">
+                                <label :for="'chk-' + index"
+                                    style="color: var(--text-kpi-value); cursor: pointer;">Enabled (VT)</label>
+                            </div>
+                        </template>
+
+                        <!-- Inverse Logic Checkboxes (ACR, DND, Forwarding) -->
+                        <template
+                            x-if="['sip_acr', 'sip_dnd', 'mmtel_cfu', 'mmtel_cfb', 'mmtel_cfna', 'mmtel_cfnr'].includes(filter.field)">
+                            <div style="flex: 1; display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="checkbox" x-model="filter.value" :id="'chk-' + index" true-value="active"
+                                    false-value="inactive"
+                                    style="width: 1.2rem; height: 1.2rem; accent-color: var(--color-primary);">
+                                <label :for="'chk-' + index"
+                                    style="color: var(--text-kpi-value); cursor: pointer;">Active (Not
+                                    Deactivated)</label>
+                            </div>
+                        </template>
+
+                        <!-- Default Text Input for other fields -->
+                        <template
+                            x-if="!['subs_type', 'pod_name', 'reg_state', 'sip_vt', 'sip_icb', 'sip_acr', 'sip_dnd', 'sip_cnap', 'sip_prbt', 'mmtel_cfu', 'mmtel_cfb', 'mmtel_cfna', 'mmtel_cfnr', 'mmtel_conf', 'mmtel_cw', 'mmtel_oip', 'mmtel_oir', 'mmtel_tip', 'mmtel_tir', 'odb_incoming', 'odb_outgoing'].includes(filter.field)">
+                            <input type="text" x-model="filter.value" placeholder="Value..."
+                                style="flex: 1; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-service-card); background: var(--bg-subscriber-main); color: var(--text-kpi-value);">
+                        </template>
+
+                        <!-- Remove Btn -->
+                        <button @click="removeFilter(index)"
+                            style="padding: 0.6rem; background: rgba(239, 68, 68, 0.1); color: #ef4444; border: none; border-radius: 8px; cursor: pointer;">
+                            <i class="ph ph-trash"></i>
+                        </button>
+                    </div>
+                </template>
+
+                <!-- Actions -->
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button @click="addFilter()"
+                        style="padding: 0.7rem 1.2rem; background: var(--bg-subscriber-main); border: 1px solid var(--border-service-card); color: var(--text-kpi-value); border-radius: 8px; cursor: pointer; font-weight: 600;">
+                        <i class="ph ph-plus"></i> Add Condition
+                    </button>
+                    <div style="flex: 1;"></div>
+                    <button @click="submitQuery()" :disabled="loading"
+                        style="padding: 0.7rem 2rem; background: var(--color-primary); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+                        <span x-show="!loading">Run Analysis</span>
+                        <span x-show="loading"><i class="ph ph-spinner ph-spin"></i> Processing...</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- =========================================================== -->
+            <!-- RESULTS AREA: Two-Column Layout (Charts + Table) -->
+            <!-- =========================================================== -->
+            <div x-show="searched" x-transition style="width: 100%; margin-top: 2rem;">
+
+                <!-- Results Header -->
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+                    <h3 style="color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="ph ph-chart-line-up" style="color: var(--color-primary);"></i>
+                        Analysis Results
+                        <span x-show="totalCount > 0"
+                            style="font-size: 0.8rem; font-weight: 400; color: var(--text-kpi-label);">
+                            — Showing
+                            <strong x-text="((page - 1) * pageSize + 1).toLocaleString()"
+                                style="color: var(--text-kpi-value);"></strong>&ndash;<strong
+                                x-text="Math.min(page * pageSize, totalCount).toLocaleString()"
+                                style="color: var(--text-kpi-value);"></strong>
+                            of <strong x-text="totalCount.toLocaleString()"
+                                style="color: var(--color-primary);"></strong>
+                        </span>
+                    </h3>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <label style="font-size: 0.8rem; color: var(--text-kpi-label); white-space: nowrap;">Rows
+                                per page</label>
+                            <select @change="changePageSize($event.target.value)" :value="pageSize"
+                                style="padding: 0.4rem 0.6rem; border-radius: 8px; border: 1px solid var(--border-service-card); background: var(--bg-subscriber-main); color: var(--text-kpi-value); font-size: 0.85rem; cursor: pointer;">
+                                <option value="10">10</option>
+                                <option value="20" selected>20</option>
+                                <option value="40">40</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                        <button
+                            @click="searched = false; advancedOpen = false; page = 1; totalCount = 0; aggByType = []; aggByPod = [];"
+                            style="background: none; border: none; color: var(--text-kpi-label); cursor: pointer; text-decoration: underline; font-size: 0.85rem;">Clear
+                            Results</button>
+                    </div>
+                </div>
+
+                <!-- Two-Column Grid: Charts | Table -->
+                <div style="display: grid; grid-template-columns: 320px 1fr; gap: 1.25rem; align-items: start;">
+
+                    <!-- LEFT: Analytics Sidebar -->
+                    <div style="display: flex; flex-direction: column; gap: 1rem; position: sticky; top: 1rem;">
+
+                        <!-- Query Summary Card -->
+                        <div
+                            style="background: var(--bg-kpi-card); border: 1px solid var(--border-service-card); border-radius: 12px; padding: 1.25rem; box-shadow: var(--shadow-sm);">
+                            <div
+                                style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-kpi-label); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;">
+                                <i class="ph ph-funnel" style="font-size: 0.85rem;"></i> Applied Filters
+                            </div>
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+                                <template x-for="(f, fi) in filters.filter(f => String(f.value).trim() !== '')"
+                                    :key="fi">
+                                    <span
+                                        style="display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.6rem; background: rgba(59,130,246,0.1); color: var(--color-primary); border-radius: 6px; font-size: 0.7rem; font-weight: 600; border: 1px solid rgba(59,130,246,0.2);">
+                                        <span
+                                            x-text="fields.find(fd => fd.value === f.field)?.label?.split(': ').pop() || f.field"
+                                            style="max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></span>
+                                        <span style="color: var(--text-kpi-label);">=</span>
+                                        <span x-text="f.value"
+                                            style="font-weight: 700; max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></span>
+                                    </span>
+                                </template>
+                            </div>
+                            <div
+                                style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-service-card); display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-size: 0.75rem; color: var(--text-kpi-label);">Total Matched</span>
+                                <span style="font-size: 1.25rem; font-weight: 800; color: var(--color-primary);"
+                                    x-text="totalCount.toLocaleString()"></span>
+                            </div>
+                        </div>
+
+                        <!-- Type Distribution Chart -->
+                        <div x-show="aggByType.length > 0"
+                            style="background: var(--bg-kpi-card); border: 1px solid var(--border-service-card); border-radius: 12px; padding: 1.25rem; box-shadow: var(--shadow-sm);">
+                            <div
+                                style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-kpi-label); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;">
+                                <i class="ph ph-chart-donut" style="font-size: 0.85rem;"></i> Subscriber Type Mix
+                            </div>
+                            <div style="height: 220px; position: relative;">
+                                <canvas id="qb-chart-type"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Pod Distribution Chart -->
+                        <div x-show="aggByPod.length > 0"
+                            style="background: var(--bg-kpi-card); border: 1px solid var(--border-service-card); border-radius: 12px; padding: 1.25rem; box-shadow: var(--shadow-sm);">
+                            <div
+                                style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-kpi-label); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;">
+                                <i class="ph ph-chart-bar-horizontal" style="font-size: 0.85rem;"></i> Pod Distribution
+                            </div>
+                            <div style="height: 180px; position: relative;">
+                                <canvas id="qb-chart-pod"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: Results Table + Pagination -->
+                    <div>
+                        <div
+                            style="background: var(--bg-kpi-card); border: 1px solid var(--border-service-card); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-md);">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <thead
+                                    style="background: var(--bg-service-card); border-bottom: 2px solid var(--border-service-card);">
+                                    <tr>
+                                        <th
+                                            style="padding: 0.85rem 1rem; text-align: left; color: var(--text-service-header); font-size: 0.8rem;">
+                                            MSISDN</th>
+                                        <th
+                                            style="padding: 0.85rem 1rem; text-align: left; color: var(--text-service-header); font-size: 0.8rem;">
+                                            Name</th>
+                                        <th
+                                            style="padding: 0.85rem 1rem; text-align: left; color: var(--text-service-header); font-size: 0.8rem;">
+                                            Type</th>
+                                        <th
+                                            style="padding: 0.85rem 1rem; text-align: left; color: var(--text-service-header); font-size: 0.8rem;">
+                                            Pod</th>
+                                        <th
+                                            style="padding: 0.85rem 1rem; text-align: left; color: var(--text-service-header); font-size: 0.8rem;">
+                                            Last Registered</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template x-for="row in results" :key="row.msisdn">
+                                        <tr class="hover-row"
+                                            style="border-bottom: 1px solid var(--border-service-card); cursor: pointer;"
+                                            @click="window.location.href = '{% url 'subscribers' %}?q=' + row.msisdn">
+                                            <td style="padding: 0.75rem 1rem; color: var(--text-kpi-value); font-family: monospace; font-size: 0.85rem;"
+                                                x-text="row.msisdn"></td>
+                                            <td style="padding: 0.75rem 1rem; color: var(--text-kpi-value); font-weight: 600; font-size: 0.85rem;"
+                                                x-text="row.cname"></td>
+                                            <td style="padding: 0.75rem 1rem;">
+                                                <span
+                                                    style="padding: 0.15rem 0.45rem; background: var(--bg-hover); border-radius: 4px; font-size: 0.72rem; color: var(--text-kpi-label);"
+                                                    x-text="row.subs_type"></span>
+                                            </td>
+                                            <td style="padding: 0.75rem 1rem; color: var(--grid-text-main); font-size: 0.85rem;"
+                                                x-text="row.pod_name || '-'"></td>
+                                            <td style="padding: 0.75rem 1rem; color: var(--text-kpi-value); font-size: 0.8rem;"
+                                                x-text="row.last_reg_time || '-'"></td>
+                                        </tr>
+                                    </template>
+                                    <tr x-show="results.length === 0 && !loading">
+                                        <td colspan="5"
+                                            style="padding: 3rem; text-align: center; color: var(--text-kpi-label);">
+                                            No subscribers found matching these criteria.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination Bar -->
+                        <div x-show="totalPages > 1" x-transition
+                            style="display: flex; align-items: center; justify-content: center; gap: 0.35rem; margin-top: 1rem; padding: 0.6rem; background: var(--bg-kpi-card); border: 1px solid var(--border-service-card); border-radius: 10px;">
+                            <button @click="goToPage(page - 1)" :disabled="page <= 1"
+                                style="display: flex; align-items: center; gap: 0.3rem; padding: 0.45rem 0.8rem; border-radius: 6px; border: 1px solid var(--border-service-card); background: var(--bg-subscriber-main); color: var(--text-kpi-value); font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.2s;"
+                                :style="page <= 1 ? 'opacity: 0.4; cursor: not-allowed;' : 'opacity: 1;'">
+                                <i class="ph ph-caret-left" style="font-size: 0.85rem;"></i> Prev
+                            </button>
+                            <template x-for="(p, idx) in paginationRange()" :key="idx">
+                                <button @click="p !== '...' && goToPage(p)" :disabled="p === '...'"
+                                    style="min-width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; border-radius: 6px; border: 1px solid transparent; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.2s;"
+                                    :style="p === page
+                                        ? 'background: var(--color-primary); color: white; border-color: var(--color-primary); box-shadow: 0 2px 8px rgba(59,130,246,0.3);'
+                                        : p === '...'
+                                            ? 'background: transparent; color: var(--text-kpi-label); cursor: default; border: none;'
+                                            : 'background: var(--bg-subscriber-main); color: var(--text-kpi-value); border-color: var(--border-service-card);'"
+                                    x-text="p"></button>
+                            </template>
+                            <button @click="goToPage(page + 1)" :disabled="page >= totalPages"
+                                style="display: flex; align-items: center; gap: 0.3rem; padding: 0.45rem 0.8rem; border-radius: 6px; border: 1px solid var(--border-service-card); background: var(--bg-subscriber-main); color: var(--text-kpi-value); font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.2s;"
+                                :style="page >= totalPages ? 'opacity: 0.4; cursor: not-allowed;' : 'opacity: 1;'">
+                                Next <i class="ph ph-caret-right" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Previous Searches Centered (Hidden when advanced open) -->
+        {% if recent_searches %}
+        <div x-show="!advancedOpen && !searched"
+            style="width: 100%; max-width: 680px; text-align: center; margin-bottom: 3rem; margin-top: 3rem; margin-left: auto; margin-right: auto;">
+            <div
+                style="font-size: 0.7rem; font-weight: 700; color: var(--text-kpi-label); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                <i class="ph ph-clock-counter-clockwise" style="font-size: 0.9rem; color: var(--color-primary);"></i>
+                Recent Lookups
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem;">
+                {% for item in recent_searches %}
+                <button hx-get="{% url 'subscribers' %}?q={{ item.query }}" hx-target="#subscriber-container"
+                    hx-push-url="true"
+                    style="padding: 0.85rem 1rem; background: var(--bg-kpi-card); border: 1px solid var(--border-service-card); border-radius: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; transition: all 0.25s ease; box-shadow: var(--shadow-sm); position: relative; overflow: hidden;"
+                    onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(59,130,246,0.15)'; this.style.borderColor='var(--color-primary)'"
+                    onmouseout="this.style.transform='none'; this.style.boxShadow='var(--shadow-sm)'; this.style.borderColor='var(--border-service-card)'">
+                    <div style="display: flex; align-items: center; gap: 0.4rem; width: 100%;">
+                        <i class="ph ph-user-circle"
+                            style="font-size: 1rem; color: var(--color-primary); flex-shrink: 0;"></i>
+                        <span
+                            style="font-size: 0.85rem; font-weight: 700; color: var(--text-kpi-value); font-family: monospace;">
+                            {{ item.query }}
+                        </span>
+                    </div>
+                    {% if item.name and item.name != 'Unknown' %}
+                    <span
+                        style="font-size: 0.7rem; color: var(--text-kpi-label); font-weight: 500; padding-left: 1.4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;">
+                        {{ item.name }}
+                    </span>
+                    {% endif %}
+                    {% if item.timestamp %}
+                    <span style="font-size: 0.6rem; color: var(--text-kpi-label); opacity: 0.6; padding-left: 1.4rem;">
+                        {{ item.timestamp }}
+                    </span>
+                    {% endif %}
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Diagnostic Footer for Landing -->
+        <div x-show="!searched"
+            style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border-service-card); width: 100%; max-width: 550px; text-align: center;">
+            <button hx-get="{% url 'test_db_connection' %}" hx-target="#db-test-result-hero"
+                hx-indicator="#db-loader-hero"
+                style="cursor: pointer; background: transparent; border: 1px solid var(--border-service-card); border-radius: 8px; padding: 0.5rem 1rem; font-size: 0.75rem; color: var(--text-kpi-label); display: flex; align-items: center; gap: 0.5rem; margin: 0 auto; transition: all 0.2s;">
+                <i class="ph ph-laptop"></i> Run System Connectivity Diagnostic
+                <span id="db-loader-hero" class="htmx-indicator"><i class="ph ph-spinner ph-spin"></i></span>
+            </button>
+            <div id="db-test-result-hero" style="margin-top: 1.5rem; text-align: left;"></div>
+        </div>
+    </div>
+    {% endif %}

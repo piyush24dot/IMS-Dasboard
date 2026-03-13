@@ -1,0 +1,122 @@
+  # Derived User Queries from Schema
+
+  Based on the provided schema (`SUBS_REGISTRATION`, `SUBS_INFO`, `POD_DETAILS`), the following analytical queries can be derived.
+
+  ## Schema Analysis
+  - **Core Entities**: Subscribers (`SUBS_INFO`), Registrations (`SUBS_REGISTRATION`), Infrastructure (`POD_DETAILS`).
+  - **Optimization**: Queries leverage existing Primary Keys and Foreign Keys for Joins. `msisdn` is indexed.
+
+  ## Query List
+
+  ### 1. Pod Load Distribution
+  **Intent**: Analyze the load on each TAS Pod by counting currently registered subscribers.
+  ```json
+  {
+    "intent": "Count registered subscribers per Pod",
+    "tables_used": ["SUBS_REGISTRATION", "POD_DETAILS"],
+    "sql_query": "SELECT pr.pod_name, COUNT(sr.reg_id) as active_subs FROM \"POD_DETAILS\" pr LEFT JOIN \"SUBS_REGISTRATION\" sr ON pr.pod_name = sr.pod_name AND sr.reg_state = 'REGISTERED' GROUP BY pr.pod_name ORDER BY active_subs DESC;",
+    "explanation": "Uses a LEFT JOIN to ensure all Pods are listed even if they have zero subscribers. Filters strictly for 'REGISTERED' state to tally active load. aggregated by pod_name."
+  }
+  ```
+
+  ### 2. Subscriber Registration Status
+  **Intent**: Get a high-level view of how many subscribers are Registered vs Unregistered.
+  ```json
+  {
+    "intent": "Breakdown of Registration States",
+    "tables_used": ["SUBS_REGISTRATION"],
+    "sql_query": "SELECT reg_state, COUNT(*) as count FROM \"SUBS_REGISTRATION\" GROUP BY reg_state;",
+    "explanation": "Simple aggregation on the indexed/checked 'reg_state' column. Provides a quick network health snapshot."
+  }
+  ```
+
+  ### 3. Subscriber Detail Lookup (with Registration)
+  **Intent**: functionality for the 'Search' bar - Find a subscriber and their current status by MSISDN.
+  ```json
+  {
+    "intent": "Find Subscriber and Registration Status by MSISDN",
+    "tables_used": ["SUBS_INFO", "SUBS_REGISTRATION"],
+    "sql_query": "SELECT s.msisdn, s.cname, s.subs_type, r.reg_state, r.pod_name, r.last_reg_time FROM \"SUBS_INFO\" s LEFT JOIN \"SUBS_REGISTRATION\" r ON s.id = r.subs_id WHERE s.msisdn = '919876600011';",
+    "explanation": "Leverages the unique index on 'msisdn' for O(1) lookup. 'LEFT JOIN' ensures we retrieve subscriber info even if they have never attempted registration (no entry in reg table)."
+  }
+  ```
+
+  ### 4. Geographic Distribution
+  **Intent**: Analyze subscriber density by Country and Area code.
+  ```json
+  {
+    "intent": "Count subscribers by Geography",
+    "tables_used": ["SUBS_INFO"],
+    "sql_query": "SELECT country_code, area_code, COUNT(*) as total FROM \"SUBS_INFO\" GROUP BY country_code, area_code ORDER BY total DESC;",
+    "explanation": "Aggregates base subscriber info. Useful for regional capacity planning."
+  }
+  ```
+
+  ### 5. Subscriber Type Analysis
+  **Intent**: Understand the mix of prepaid/postpaid or segments.
+  ```json
+  {
+    "intent": "Distribution of Subscriber Types",
+    "tables_used": ["SUBS_INFO"],
+    "sql_query": "SELECT subs_type, COUNT(*) as count FROM \"SUBS_INFO\" GROUP BY subs_type ORDER BY count DESC;",
+    "explanation": "Aggregates on 'subs_type'. Useful for marketing or plan analysis."
+  }
+  ```
+
+  ### 6. Recent Registrations (Stale/Fresh check)
+  **Intent**: Find subscribers who registered recently (e.g., in the last hour).
+  ```json
+  {
+    "intent": "List recently registered subscribers",
+    "tables_used": ["SUBS_REGISTRATION", "SUBS_INFO"],
+    "sql_query": "SELECT s.msisdn, r.last_reg_time, r.pod_name FROM \"SUBS_REGISTRATION\" r JOIN \"SUBS_INFO\" s ON r.subs_id = s.id WHERE r.last_reg_time >= NOW() - INTERVAL '1 hour' ORDER BY r.last_reg_time DESC LIMIT 100;",
+    "explanation": "Filters by timestamp. Note: 'last_reg_time' is not explicitly listed as indexed in the schema provided; performance might degrade on large datasets without an index on this column."
+  }
+  ```
+
+  ### 7. Video Telephony Adoption
+  **Intent**: Analyze the penetration of high-bandwidth Video Telephony features.
+  ```json
+  {
+    "intent": "Count subscribers with Video Telephony enabled",
+    "tables_used": ["SIP_SERVICES"],
+    "sql_query": "SELECT COUNT(*) as vt_users FROM \"SIP_SERVICES\" WHERE vt = '1';",
+    "explanation": "Direct count on the SIP_SERVICES table where the 'vt' flag is set."
+  }
+  ```
+
+  ### 8. Call Forwarding Analysis
+  **Intent**: Identify users heavily relying on Call Forwarding (CFU).
+  ```json
+  {
+    "intent": "List subscribers with Active CFU",
+    "tables_used": ["MMTEL_SERVICES", "SUBS_INFO"],
+    "sql_query": "SELECT s.msisdn, m.cfu_tgt FROM \"MMTEL_SERVICES\" m JOIN \"SUBS_INFO\" s ON m.subs_id = s.id WHERE m.cfu_tgt IS NOT NULL AND m.cfu_rule_deactivated IS NULL;",
+    "explanation": "Joins MMTEL services with Subscriber Info to list MSISDNs. Checks that a target is set (NOT NULL) and the rule is NOT deactivated."
+  }
+  ```
+
+  ### 9. Barring & Security Audit
+  **Intent**: Audit users with specific barring configurations (Incoming/Outgoing).
+  ```json
+  {
+    "intent": "Count subscribers with Call Barring active",
+    "tables_used": ["ODB_SERVICES", "SIP_SERVICES"],
+    "sql_query": "SELECT (SELECT COUNT(*) FROM \"ODB_SERVICES\" WHERE outgoing_barring IS NOT NULL) as odb_outgoing, (SELECT COUNT(*) FROM \"SIP_SERVICES\" WHERE icb_active = 'true') as sip_incoming_barring;",
+    "explanation": "Returns two counts in a single query: one for ODB (Operator Determined Barring) and one for SIP-based Incoming Call Barring."
+  }
+  ```
+
+  ### 10. Legacy CAMEL Usage
+  **Intent**: Identify subscribers still provisioned with legacy CAMEL services.
+  ```json
+  {
+    "intent": "List subscribers with CAMEL phases provisioned",
+    "tables_used": ["CAMEL_SERVICES", "SUBS_INFO"],
+    "sql_query": "SELECT s.msisdn, c.camel_phases, c.gsm_scf_address FROM \"CAMEL_SERVICES\" c JOIN \"SUBS_INFO\" s ON c.subs_id = s.id WHERE c.camel_phases IS NOT NULL;",
+    "explanation": "Identifies users contributing to legacy signaling load."
+  }
+  ```
+
+
+

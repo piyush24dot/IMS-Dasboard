@@ -1,0 +1,20 @@
+{% if recent_searches %}
+<div id="{{ search_context }}-search-dropdown" class="glass-panel"
+    style="position: absolute; top: 100%; left: {% if search_context == 'header' %}0{% else %}1rem{% endif %}; right: {% if search_context == 'header' %}0{% else %}1rem{% endif %}; margin-top: 0.5rem; border-radius: 12px; overflow: hidden; display: none; z-index: 60; text-align: left; padding: 0.5rem 0; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: {% if search_context == 'header' %}100%{% else %}auto{% endif %};">
+    <div
+        style="padding: 0.5rem 1rem; font-size: 0.8rem; color: var(--color-text-muted); border-bottom: 1px solid var(--color-border);">
+        RECENT SEARCHES</div>
+
+    {% for item in recent_searches %}
+    <a href="?q={{ item.query }}" class="search-item"
+        style="display: flex; align-items: center; padding: 0.75rem 1rem; text-decoration: none; color: var(--color-text-main); transition: background 0.1s;"
+        data-query="{{ item.query }}">
+        <span style="margin-right: 0.75rem; font-size: 1rem;">🕒</span>
+        <div style="flex: 1;">
+            <div style="font-weight: 600; font-size: 0.95rem;">{{ item.query }}</div>
+            <div style="font-size: 0.8rem; color: var(--color-text-muted);">{{ item.name }}</div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}

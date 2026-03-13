@@ -1,0 +1,58 @@
+"odb_profile": {
+    "id": 1,
+    "subs_id": 1,
+    "incoming_barring": "1",
+    "outgoing_barring": "present"
+  },
+
+
+add IMS_ODB tbale , similar to other table on per susbscirber result page 
+with two fields mapped from the json GetSubscribersDetails( msisidn) output
+
+and incoporate the help guide
+
+<IncomingBarring> in specification :
+“0” which means incoming communication barred
+“1” which means incoming communications barred when roaming outside the hplmn
+Country.
+<OutgoinBarring> in specification:
+“0” which means outgoing communication barred
+“1” which means outgoing international communications barred
+“2” which means outgoing international communications barred except those directed to the home
+plmn country
+“3” outgoing communications barred when roaming outside the hplmn country
+
+
+
+
+
+
+Subscriber type mapping
+
+
+lte+ prepaid 11
+lte+ postpaid 12
+lte+ VPN-prepaid 13
+lte+ VPN-postpaid 14
+army+ prepaid 21
+army+ postpaid 22
+army+ VPN-prepaid 23
+army+ VPN-postpaid 24
+FTTH+ prepaid 31
+FTTH+ postpaid 32
+FTTH+ VPN-prepaid 33
+FTTH+ VPN-postpaid 34
+LMG+ prepaid 41
+LMG+ postpaid 42
+LMG+ VPN-prepaid 43
+LMG+ VPN-postpaid 44
+M2M+prepaid 51
+M2M+postpaid 52
+
+
+
+
+
+
+
+

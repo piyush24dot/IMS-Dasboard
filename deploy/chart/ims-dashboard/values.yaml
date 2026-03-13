@@ -1,0 +1,54 @@
+# Default values for ims-dashboard
+image:
+  repository: docker-registry:5000/ims-dashboard
+  pullPolicy: Always
+  tag: "1.0.0"
+
+replicaCount: 1
+
+service:
+  type: ClusterIP
+  port: 8000
+  # If you want to bind the service directly to an external IP on the node:
+  externalIPs: []
+  # - "10.220.5.xxx"
+
+ingress:
+  enabled: false
+
+# Database configuration
+db:
+  host: "192.168.179.75"
+  port: "5432"
+  name: "ims"
+  user: "tas"
+  password: "Cp@12345"
+  schema: "ims"
+
+# Application configuration
+app:
+  debug: "False"
+  secretKey: "g_8(l^0d2hw^q7^z7$v2p_wg@=e6ctv=f+pfm2&c8+82dhvt7-"
+  allowedHosts: "*"
+  workers: 3
+  tasNamespace: "tas"
+
+# ServiceAccount for in-cluster kubectl access
+serviceAccount:
+  create: true
+  name: ims-dashboard-sa
+
+# Registry pull secret
+imagePullSecrets:
+  - name: reg-cred-secret
+
+persistence:
+  size: 1Gi
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi

@@ -1,0 +1,35 @@
+{% if status == 'success' %}
+<div class="glass-panel" style="padding: 1rem; border-left: 4px solid #10b981; background: rgba(16, 185, 129, 0.05);">
+    <div style="display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.5rem;">
+        <i class="ph ph-check-circle" style="color: #10b981; font-size: 1.25rem;"></i>
+        <span style="font-weight: 600; color: var(--color-text-main);">{{ message }}</span>
+        <span class="badge-pill active" style="font-size: 0.7rem; margin-left: auto;">{{ engine|upper }}</span>
+    </div>
+
+    <div style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 0.75rem;">
+        Found <strong>{{ table_count }}</strong> tables in the remote database:
+    </div>
+
+    <div
+        style="display: flex; gap: 0.5rem; flex-wrap: wrap; max-height: 150px; overflow-y: auto; padding: 0.5rem; background: var(--color-bg-body); border-radius: 8px;">
+        {% for table in tables %}
+        <span
+            style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; padding: 0.2rem 0.5rem; background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: 4px; color: var(--color-text-main);">
+            {{ table }}
+        </span>
+        {% empty %}
+        <span style="font-style: italic; color: var(--color-text-muted);">No tables found.</span>
+        {% endfor %}
+    </div>
+</div>
+{% else %}
+<div class="glass-panel" style="padding: 1rem; border-left: 4px solid #ef4444; background: rgba(239, 68, 68, 0.05);">
+    <div style="display: flex; gap: 0.75rem; align-items: center;">
+        <i class="ph ph-warning-circle" style="color: #ef4444; font-size: 1.25rem;"></i>
+        <span style="font-weight: 600; color: var(--color-text-main);">Connection Failed</span>
+    </div>
+    <div style="margin-top: 0.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: #ef4444;">
+        {{ message }}
+    </div>
+</div>
+{% endif %}

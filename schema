@@ -1,0 +1,211 @@
+the first table is SUBS_REGISTRATION:
+
+\d "SUBS_REGISTRATION";
+                                   Table "ims.SUBS_REGISTRATION"
+    Column     |            Type             | Collation | Nullable |           Default            
+---------------+-----------------------------+-----------+----------+------------------------------
+ reg_id        | integer                     |           | not null | generated always as identity
+ subs_id       | integer                     |           |          | 
+ pod_name      | character varying(8)        |           |          | 
+ reg_state     | character varying(20)       |           | not null | 
+ last_reg_time | timestamp without time zone |           |          | 
+Indexes:
+    "SUBS_REGISTRATION_pkey" PRIMARY KEY, btree (reg_id)
+    "SUBS_REGISTRATION_subs_id_key" UNIQUE CONSTRAINT, btree (subs_id)
+Check constraints:
+    "SUBS_REGISTRATION_reg_state_check" CHECK (reg_state::text = ANY (ARRAY['REGISTERED'::character varying, 'UNREGISTERED'::character varying]::text[]))
+Foreign-key constraints:
+    "fk_subs_reg" FOREIGN KEY (subs_id) REFERENCES "SUBS_INFO"(id) ON UPDATE CASCADE ON DELETE CASCADE
+    "fk_subs_reg_pod" FOREIGN KEY (pod_name) REFERENCES "POD_DETAILS"(pod_name)
+
+ims=> SELECT * from "SUBS_REGISTRATION";
+ reg_id | subs_id | pod_name | reg_state  |      last_reg_time      
+--------+---------+----------+------------+-------------------------
+      1 |       1 | tas-0    | REGISTERED | 2026-02-13 10:21:04.577
+(1 row)
+
+
+
+
+
+\d ims."SUBS_INFO";
+                                   Table "ims.SUBS_INFO"
+    Column    |         Type          | Collation | Nullable |           Default            
+--------------+-----------------------+-----------+----------+------------------------------
+ id           | integer               |           | not null | generated always as identity
+ msisdn       | character varying(15) |           | not null | 
+ country_code | character varying(8)  |           | not null | 
+ area_code    | character varying(8)  |           |          | 
+ subs_type    | character varying(8)  |           | not null | 
+ cname        | text                  |           |          | 
+ opr_id       | character varying(8)  |           |          | 
+ plmn         | text                  |           |          | 
+Indexes:
+    "SUBS_INFO_pkey" PRIMARY KEY, btree (id)
+    "idx_msisdn" btree (msisdn)
+    "uq_msisdn" UNIQUE CONSTRAINT, btree (msisdn)
+Foreign-key constraints:
+    "fk_subs_info_plmn" FOREIGN KEY (plmn) REFERENCES "PLMN"(plmn)
+Referenced by:
+    TABLE ""CAMEL_SERVICES"" CONSTRAINT "fk_camel_services" FOREIGN KEY (subs_id) REFERENCES "SUBS_INFO"(id) ON UPDATE CASCADE ON DELETE CASCADE
+    TABLE ""MMTEL_SERVICES"" CONSTRAINT "fk_mmtel_services" FOREIGN KEY (subs_id) REFERENCES "SUBS_INFO"(id) ON UPDATE CASCADE ON DELETE CASCADE
+    TABLE ""ODB_SERVICES"" CONSTRAINT "fk_odb_services" FOREIGN KEY (subs_id) REFERENCES "SUBS_INFO"(id) ON UPDATE CASCADE ON DELETE CASCADE
+    TABLE ""SIP_SERVICES"" CONSTRAINT "fk_sip_services" FOREIGN KEY (subs_id) REFERENCES "SUBS_INFO"(id) ON UPDATE CASCADE ON DELETE CASCADE
+    TABLE ""SUBS_REGISTRATION"" CONSTRAINT "fk_subs_reg" FOREIGN KEY (subs_id) REFERENCES "SUBS_INFO"(id) ON UPDATE CASCADE ON DELETE CASCADE
+    TABLE ""VAS_SERVICES"" CONSTRAINT "fk_vas_services" FOREIGN KEY (subs_id) REFERENCES "SUBS_INFO"(id) ON UPDATE CASCADE ON DELETE CASCADE
+
+
+
+
+
+
+
+
+
+
+
+\d "POD_DETAILS";
+                                Table "ims.POD_DETAILS"
+  Column  |         Type         | Collation | Nullable |           Default            
+----------+----------------------+-----------+----------+------------------------------
+ id       | integer              |           | not null | generated always as identity
+ pod_name | character varying(8) |           |          | 
+Indexes:
+    "POD_DETAILS_pkey" PRIMARY KEY, btree (id)
+    "POD_DETAILS_pod_name_key" UNIQUE CONSTRAINT, btree (pod_name)
+Referenced by:
+    TABLE ""SUBS_REGISTRATION"" CONSTRAINT "fk_subs_reg_pod" FOREIGN KEY (pod_name) REFERENCES "POD_DETAILS"(pod_name)
+
+ims=> SELECT * from "POD_DETAILS";
+ id | pod_name 
+----+----------
+  1 | tas-0
+(1 row)
+
+
+
+
+d "MMTEL_SERVICES";
+                              Table "ims.MMTEL_SERVICES"
+        Column         |  Type   | Collation | Nullable |           Default            
+-----------------------+---------+-----------+----------+------------------------------
+ id                    | integer |           | not null | generated always as identity
+ subs_id               | integer |           |          | 
+ oip                   | text    |           |          | 
+ oir                   | text    |           |          | 
+ tip                   | text    |           |          | 
+ tir                   | text    |           |          | 
+ cfu_tgt               | text    |           |          | 
+ cfb_tgt               | text    |           |          | 
+ cfna_tgt              | text    |           |          | 
+ cfnr_tgt              | text    |           |          | 
+ cfu_rule_deactivated  | text    |           |          | 
+ cfb_rule_deactivated  | text    |           |          | 
+ cfna_rule_deactivated | text    |           |          | 
+ cfnr_rule_deactivated | text    |           |          | 
+ cw_active             | text    |           |          | 
+ conf_authorized       | text    |           |          | 
+Indexes:
+    "MMTEL_SERVICES_pkey" PRIMARY KEY, btree (id)
+    "MMTEL_SERVICES_subs_id_key" UNIQUE CONSTRAINT, btree (subs_id)
+Foreign-key constraints:
+    "fk_mmtel_services" FOREIGN KEY (subs_id) REFERENCES "SUBS_INFO"(id) ON UPDATE CASCADE ON DELETE CASCADE
+
+
+
+
+\d "ODB_SERVICES";
+                             Table "ims.ODB_SERVICES"
+      Column      |  Type   | Collation | Nullable |           Default            
+------------------+---------+-----------+----------+------------------------------
+ id               | integer |           | not null | generated always as identity
+ subs_id          | integer |           |          | 
+ outgoing_barring | text    |           |          | 
+ incoming_barring | text    |           |          | 
+Indexes:
+    "ODB_SERVICES_pkey" PRIMARY KEY, btree (id)
+    "ODB_SERVICES_subs_id_key" UNIQUE CONSTRAINT, btree (subs_id)
+Foreign-key constraints:
+    "fk_odb_services" FOREIGN KEY (subs_id) REFERENCES "SUBS_INFO"(id) ON UPDATE CASCADE ON DELETE CASCADE
+
+
+
+
+
+
+
+
+
+
+
+\d "SIP_SERVICES";
+                               Table "ims.SIP_SERVICES"
+        Column        |  Type   | Collation | Nullable |           Default            
+----------------------+---------+-----------+----------+------------------------------
+ id                   | integer |           | not null | generated always as identity
+ subs_id              | integer |           |          | 
+ icb_active           | text    |           |          | 
+ bl_allow             | text    |           |          | 
+ bl_rule_deactivated  | text    |           |          | 
+ bl_identity          | text    |           |          | 
+ wl_allow             | text    |           |          | 
+ wl_rule_deactivated  | text    |           |          | 
+ wl_identity          | text    |           |          | 
+ dnd_rule_deactivated | text    |           |          | 
+ acr_rule_deactivated | text    |           |          | 
+ prbt_active          | text    |           |          | 
+ prbt_tgt             | text    |           |          | 
+ cfnrd_tgt            | text    |           |          | 
+ vt                   | text    |           |          | 
+ cnapt_active         | text    |           |          | 
+Indexes:
+    "SIP_SERVICES_pkey" PRIMARY KEY, btree (id)
+    "SIP_SERVICES_subs_id_key" UNIQUE CONSTRAINT, btree (subs_id)
+Foreign-key constraints:
+
+
+
+
+
+
+
+
+\d "CAMEL_SERVICES";
+                           Table "ims.CAMEL_SERVICES"
+     Column      |  Type   | Collation | Nullable |           Default            
+-----------------+---------+-----------+----------+------------------------------
+ id              | integer |           | not null | generated always as identity
+ subs_id         | integer |           |          | 
+ camel_phases    | text    |           |          | 
+ gsm_scf_address | text    |           |          | 
+ service_key     | text    |           |          | 
+Indexes:
+    "CAMEL_SERVICES_pkey" PRIMARY KEY, btree (id)
+    "CAMEL_SERVICES_subs_id_key" UNIQUE CONSTRAINT, btree (subs_id)
+Foreign-key constraints:
+    "fk_camel_services" FOREIGN KEY (subs_id) REFERENCES "SUBS_INFO"(id) ON UPDATE CASCADE ON DELETE CASCADE
+
+
+
+
+
+
+\d ims."PLMN";
+                            Table "ims.PLMN"
+ Column |  Type   | Collation | Nullable |           Default            
+--------+---------+-----------+----------+------------------------------
+ id     | integer |           | not null | generated always as identity
+ plmn   | text    |           |          | 
+Indexes:
+    "PLMN_pkey" PRIMARY KEY, btree (id)
+    "PLMN_plmn_key" UNIQUE CONSTRAINT, btree (plmn)
+Referenced by:
+    TABLE ""SUBS_INFO"" CONSTRAINT "fk_subs_info_plmn" FOREIGN KEY (plmn) REFERENCES "PLMN"(plmn)
+
+
+
+
+
+
+
+

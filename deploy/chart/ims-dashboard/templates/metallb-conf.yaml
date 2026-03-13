@@ -1,0 +1,19 @@
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: ims-pool-{{ .Release.Name }}
+  namespace: metallb-system
+spec:
+  addresses:
+   {{- toYaml .Values.service.externalIPs | nindent 4 }}/32
+
+---
+
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: ims-advertisement-{{ .Release.Name }}
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+  - ims-pool-{{ .Release.Name }}

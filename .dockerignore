@@ -1,0 +1,12 @@
+venv/
+get-pip.py
+*.tar
+*.tar.gz
+.Dockerfile.swp
+*.sqlite3
+__pycache__/
+*.pyc
+.git/
+.dockerignore
+debug_template.py
+docker-compose.yml

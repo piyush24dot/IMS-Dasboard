@@ -1,0 +1,302 @@
+/* Carousel Layout Fixes */
+.carousel-viewport {
+    min-height: 550px !important;
+    padding-top: 1rem !important;
+    padding-bottom: 2rem !important;
+    overflow: hidden !important;
+}
+
+.carousel-container {
+    min-height: 520px !important;
+    display: flex !important;
+}
+
+.carousel-wrapper {
+    padding-bottom: 4rem !important;
+}
+
+.dashboard-container {
+    padding-bottom: 12rem !important;
+}
+
+/* Reference Card Layout */
+.pod-card-carousel {
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 0 !important;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+.card-header-row {
+    background: var(--color-bg-hover);
+    color: var(--color-text-main);
+    padding: 1rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.card-node-row {
+    background: var(--color-bg-body);
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+}
+
+.card-main-body {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    flex: 1;
+    min-height: 280px;
+}
+
+.metrics-column {
+    padding: 1.25rem;
+    border-right: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.sidebar-column {
+    padding: 1.25rem;
+    background: var(--color-bg-hover);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.metric-block h4 {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    letter-spacing: 0.05em;
+}
+
+.metric-value-large {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-text-main);
+    font-family: 'Inter', sans-serif;
+}
+
+.sidebar-item h4 {
+    margin: 0 0 0.25rem 0;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.sidebar-value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text-main);
+}
+
+/* View Switcher Refinement */
+.view-switcher {
+    position: relative;
+    display: flex;
+    background: var(--color-bg-hover);
+    padding: 0.25rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-border);
+    width: fit-content;
+}
+
+.pill-bg {
+    position: absolute;
+    top: 0.25rem;
+    left: 0.25rem;
+    height: calc(100% - 0.5rem);
+    background: var(--color-bg-card);
+    box-shadow: var(--shadow-sm);
+    border-radius: 9999px;
+    z-index: 0;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    /* Spring-like click */
+}
+
+.switcher-btn {
+    position: relative;
+    z-index: 1;
+    padding: 0.5rem 1.25rem;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.switcher-btn.active {
+    color: var(--color-primary);
+}
+
+/* Global HUD Stats */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--color-text-main);
+    font-family: 'Inter', sans-serif;
+}
+
+/* Specific Stat Styling */
+.stat-value.mono {
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: -0.05em;
+}
+
+.stat-alerts.active {
+    border-color: var(--color-error);
+    background: #fef2f2;
+    animation: alert-pulse 2s infinite;
+}
+
+[data-theme="dark"] .stat-alerts.active {
+    background: rgba(153, 27, 27, 0.1);
+    border-color: var(--color-error);
+}
+
+.stat-alerts.inactive .stat-value {
+    color: var(--color-text-muted) !important;
+}
+
+@keyframes alert-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+    }
+
+    70% {
+        box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+    }
+}
+
+.stat-value-success {
+    color: #166534;
+}
+
+[data-theme="dark"] .stat-value-success {
+    color: #4ade80;
+}
+
+.stat-value-error {
+    color: var(--color-error);
+}
+
+.stat-value-primary {
+    color: var(--color-primary);
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.status-running-pill {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+[data-theme="dark"] .status-running-pill {
+    background: rgba(22, 101, 52, 0.2);
+    color: #4ade80;
+    border-color: rgba(74, 222, 128, 0.3);
+}
+
+.status-pending-pill {
+    background: #fef9c3;
+    color: #854d0e;
+    border: 1px solid #fef08a;
+}
+
+[data-theme="dark"] .status-pending-pill {
+    background: rgba(133, 77, 14, 0.2);
+    color: #facc15;
+    border-color: rgba(250, 204, 21, 0.3);
+}
+
+.chart-box {
+    height: 60px;
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+/* ApexCharts Tooltip Overrides */
+.apexcharts-tooltip {
+    background: var(--color-bg-card) !important;
+    border: 1px solid var(--color-border) !important;
+    box-shadow: var(--shadow-md) !important;
+    color: var(--color-text-main) !important;
+}
+
+.apexcharts-tooltip-title {
+    background: var(--color-bg-hover) !important;
+    border-bottom: 1px solid var(--color-border) !important;
+    color: var(--color-text-main) !important;
+}
+
+[data-theme="dark"] .apexcharts-tooltip {
+    background: var(--color-bg-hover) !important;
+    border-color: var(--color-border) !important;
+}
+
+.apexcharts-xaxistooltip {
+    background: var(--color-bg-card) !important;
+    color: var(--color-text-main) !important;
+    border: 1px solid var(--color-border) !important;
+}

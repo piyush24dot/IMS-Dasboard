@@ -1,0 +1,306 @@
+/* Excel-themed High-Density Data Grid CSS */
+:root {
+    --grid-bg: #ffffff;
+    --grid-border: #e2e8f0;
+    --grid-header-bg: #f8fafc;
+    --grid-row-hover: #f1f5f9;
+    --grid-text-main: #334155;
+    --grid-text-muted: #64748b;
+    --grid-accent-active: #ecfdf5;
+    /* Soft Mint */
+    --grid-accent-active-text: #059669;
+    --grid-accent-prov: #fffbeb;
+    /* Soft Amber */
+    --grid-accent-prov: #fffbeb;
+    /* Soft Amber */
+    --grid-accent-prov-text: #d97706;
+}
+
+[data-theme="dark"] {
+    --grid-bg: #0f172a;
+    --grid-border: #334155;
+    --grid-header-bg: #1e293b;
+    --grid-row-hover: #1e293b;
+    --grid-text-main: #f1f5f9;
+    --grid-text-muted: #94a3b8;
+    --grid-accent-active: rgba(5, 150, 105, 0.2);
+    --grid-accent-active-text: #34d399;
+    --grid-accent-prov: rgba(217, 119, 6, 0.2);
+    --grid-accent-prov-text: #fbbf24;
+}
+
+.excel-container {
+    width: 100%;
+    height: calc(100vh - 64px);
+    /* Subtract header height */
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: var(--grid-bg);
+}
+
+.excel-grid {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 0.85rem;
+    color: var(--grid-text-main);
+    table-layout: fixed;
+}
+
+.excel-grid th {
+    background: var(--grid-header-bg);
+    color: var(--grid-text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--grid-border);
+    text-align: left;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.excel-grid td {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--grid-border);
+    vertical-align: middle;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background 0.1s;
+}
+
+.excel-grid tr:hover td {
+    background: var(--grid-row-hover);
+}
+
+/* Category Grouping Row */
+.grid-category-row {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: var(--grid-text-muted);
+}
+
+/* Mono-spaced Data */
+.mono-data {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: -0.02em;
+}
+
+/* Eye-relaxing Status Pills */
+.grid-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.grid-status.active {
+    background: var(--grid-accent-active);
+    color: var(--grid-accent-active-text);
+}
+
+.grid-status.provisioned {
+    background: var(--grid-accent-prov);
+    color: var(--grid-accent-prov-text);
+}
+
+.grid-status.inactive {
+    background: #f1f5f9;
+    color: #94a3b8;
+}
+
+/* Inline Controls */
+.grid-input {
+    width: 100%;
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    transition: all 0.2s;
+}
+
+.grid-input:focus {
+    background: #fff;
+    border-color: var(--color-primary);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(var(--color-primary-rgb), 0.1);
+}
+
+.grid-toggle {
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+
+.grid-toggle:hover {
+    opacity: 1;
+}
+
+.msisdn-badge {
+    padding: 0.1rem 0.4rem;
+    background: #e2e8f0;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* Dashboard Layout */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+    gap: 1.5rem;
+    padding: 1.5rem;
+    overflow-y: auto;
+    background: transparent;
+}
+
+/* Info Card Style */
+.top-info-card {
+    background: #ffffff;
+    border-bottom: 1px solid var(--grid-border);
+    padding: 1.5rem 2.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 2rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.info-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: var(--grid-text-muted);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+}
+
+.info-value {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--grid-text-main);
+}
+
+/* Themed Tables */
+.themed-table-container {
+    background: #ffffff;
+    border: 1px solid var(--grid-border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    display: flex;
+    flex-direction: column;
+}
+
+.table-header {
+    padding: 0.85rem 1.25rem;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* Theme Colorways */
+.theme-mmtel .table-header {
+    background: #eff6ff;
+    color: #1e40af;
+    border-bottom: 2px solid #3b82f6;
+}
+
+.theme-sip .table-header {
+    background: #ecfdf5;
+    color: #065f46;
+    border-bottom: 2px solid #10b981;
+}
+
+.theme-vas .table-header {
+    background: #f5f3ff;
+    color: #4c1d95;
+    border-bottom: 2px solid #8b5cf6;
+}
+
+.theme-camel .table-header {
+    background: #fffbeb;
+    color: #92400e;
+    border-bottom: 2px solid #f59e0b;
+}
+
+/* Dark Mode Theme Overrides */
+[data-theme="dark"] .theme-mmtel .table-header {
+    background: rgba(30, 64, 175, 0.2);
+    color: #60a5fa;
+    border-bottom: 2px solid #3b82f6;
+}
+
+[data-theme="dark"] .theme-sip .table-header {
+    background: rgba(6, 95, 70, 0.2);
+    color: #34d399;
+    border-bottom: 2px solid #10b981;
+}
+
+[data-theme="dark"] .theme-vas .table-header {
+    background: rgba(76, 29, 149, 0.2);
+    color: #a78bfa;
+    border-bottom: 2px solid #8b5cf6;
+}
+
+[data-theme="dark"] .theme-camel .table-header {
+    background: rgba(146, 64, 14, 0.2);
+    color: #fbbf24;
+    border-bottom: 2px solid #f59e0b;
+}
+
+[data-theme="dark"] .themed-table td {
+    border-bottom: 1px solid var(--grid-border);
+}
+
+[data-theme="dark"] .themed-table-container {
+    background: var(--grid-header-bg);
+}
+
+.themed-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.themed-table td {
+    padding: 0.8rem 1.25rem;
+    border-bottom: 1px solid var(--grid-border);
+    font-size: 0.85rem;
+}
+
+.themed-table tr:last-child td {
+    border-bottom: none;
+}
+
+.themed-table .param-col {
+    width: 65%;
+    color: var(--grid-text-main);
+    font-weight: 500;
+}
+
+.themed-table .val-col {
+    color: var(--grid-text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+}
+
+.themed-table .status-col {
+    text-align: right;
+}

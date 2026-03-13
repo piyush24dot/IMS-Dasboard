@@ -1,0 +1,258 @@
+Query: 919876500011 | Result: ('{
+    "msisdn": "919876500011",
+    "subs_info": {
+        "id": 89,
+        "cname": "f l",
+        "msisdn": "919876500011",
+        "opr_id": "",
+        "area_code": "",
+        "subs_type": "32",
+        "country_code": "91"
+    },
+    "odb_profile": {
+        "id": 2,
+        "subs_id": 89,
+        "incoming_barring": "1",
+        "outgoing_barring": "present"
+    },
+    "sip_profile": {
+        "id": 2,
+        "vt": "1",
+        "subs_id": 89,
+        "bl_allow": "false",
+        "prbt_tgt": "present",
+        "wl_allow": "true",
+        "cfnrd_tgt": "present",
+        "icb_active": "true",
+        "bl_identity": "",
+        "prbt_active": "true",
+        "wl_identity": "",
+        "cnapt_active": "",
+        "bl_rule_deactivated": "present",
+        "wl_rule_deactivated": "present",
+        "acr_rule_deactivated": "present",
+        "dnd_rule_deactivated": "present"
+    },
+    "vas_profile": {
+        "id": 2,
+        "subs_id": 89,
+        "mca_time": null,
+        "mca_number": "",
+        "vas_active": "",
+        "mca_rule_deactivated": ""
+    },
+    "camel_profile": {
+        "id": 2,
+        "subs_id": 89,
+        "service_key": "",
+        "camel_phases": "",
+        "gsm_scf_address": ""
+    },
+    "mmtel_profile": {
+        "id": 2,
+        "oip": "false",
+        "oir": "true",
+        "tip": "true",
+        "tir": "",
+        "cfb_tgt": "",
+        "cfu_tgt": "",
+        "subs_id": 89,
+        "cfna_tgt": "",
+        "cfnr_tgt": "",
+        "cw_active": "",
+        "conf_authorized": "true",
+        "cfb_rule_deactivated": "",
+        "cfu_rule_deactivated": "",
+        "cfna_rule_deactivated": "",
+        "cfnr_rule_deactivated": ""
+    },
+    "registrations": [
+        {
+            "reg_id": 2,
+            "subs_id": 89,
+            "pod_name": "tas-0",
+            "reg_state": "REGISTERED",
+            "last_reg_time": "2026-02-17T14:33:26.305"
+        }
+    ],
+    "subscriber_id": 89
+}',)
+
+
+
+
+
+
+
+
+
+
+
+
+
+Query: 919876600011 | Result: ('{
+    "msisdn": "919876600011",
+    "subs_info": {
+        "id": 1,
+        "cname": "f l",
+        "msisdn": "919876600011",
+        "opr_id": "",
+        "area_code": "",
+        "subs_type": "12",
+        "country_code": "91"
+    },
+    "odb_profile": {
+        "id": 1,
+        "subs_id": 1,
+        "incoming_barring": "1",
+        "outgoing_barring": "present"
+    },
+    "sip_profile": {
+        "id": 1,
+        "vt": "1",
+        "subs_id": 1,
+        "bl_allow": "false",
+        "prbt_tgt": "present",
+        "wl_allow": "true",
+        "cfnrd_tgt": "present",
+        "icb_active": "true",
+        "bl_identity": "present",
+        "prbt_active": "true",
+        "wl_identity": "present",
+        "cnapt_active": "",
+        "bl_rule_deactivated": "present",
+        "wl_rule_deactivated": "present",
+        "acr_rule_deactivated": "present",
+        "dnd_rule_deactivated": "present"
+    },
+    "vas_profile": {
+        "id": 1,
+        "subs_id": 1,
+        "mca_time": null,
+        "mca_number": "",
+        "vas_active": "",
+        "mca_rule_deactivated": ""
+    },
+    "camel_profile": {
+        "id": 1,
+        "subs_id": 1,
+        "service_key": "",
+        "camel_phases": "",
+        "gsm_scf_address": ""
+    },
+    "mmtel_profile": {
+        "id": 1,
+        "oip": "false",
+        "oir": "true",
+        "tip": "true",
+        "tir": "",
+        "cfb_tgt": "",
+        "cfu_tgt": "",
+        "subs_id": 1,
+        "cfna_tgt": "",
+        "cfnr_tgt": "",
+        "cw_active": "true",
+        "conf_authorized": "",
+        "cfb_rule_deactivated": "present",
+        "cfu_rule_deactivated": "present",
+        "cfna_rule_deactivated": "present",
+        "cfnr_rule_deactivated": "present"
+    },
+    "registrations": [
+        {
+            "reg_id": 1,
+            "subs_id": 1,
+            "pod_name": "tas-0",
+            "reg_state": "REGISTERED",
+            "last_reg_time": "2026-02-13T10:21:04.577"
+        }
+    ],
+    "subscriber_id": 1
+}',)
+
+
+
+
+
+
+
+919876500012
+Query: 919876500012 | Result: ('{
+    "msisdn": "919876500012",
+    "subs_info": {
+        "id": 90,
+        "cname": "f l",
+        "msisdn": "919876500012",
+        "opr_id": "",
+        "area_code": "",
+        "subs_type": "32",
+        "country_code": "91"
+    },
+    "odb_profile": {
+        "id": 3,
+        "subs_id": 90,
+        "incoming_barring": "",
+        "outgoing_barring": ""
+    },
+    "sip_profile": {
+        "id": 3,
+        "vt": "",
+        "subs_id": 90,
+        "bl_allow": "",
+        "prbt_tgt": "",
+        "wl_allow": "",
+        "cfnrd_tgt": "",
+        "icb_active": "",
+        "bl_identity": "",
+        "prbt_active": "",
+        "wl_identity": "",
+        "cnapt_active": "",
+        "bl_rule_deactivated": "",
+        "wl_rule_deactivated": "",
+        "acr_rule_deactivated": "",
+        "dnd_rule_deactivated": ""
+    },
+    "vas_profile": {
+        "id": 3,
+        "subs_id": 90,
+        "mca_time": null,
+        "mca_number": "",
+        "vas_active": "",
+        "mca_rule_deactivated": ""
+    },
+    "camel_profile": {
+        "id": 3,
+        "subs_id": 90,
+        "service_key": "",
+        "camel_phases": "",
+        "gsm_scf_address": ""
+    },
+    "mmtel_profile": {
+        "id": 3,
+        "oip": "true",
+        "oir": "",
+        "tip": "",
+        "tir": "",
+        "cfb_tgt": "",
+        "cfu_tgt": "",
+        "subs_id": 90,
+        "cfna_tgt": "",
+        "cfnr_tgt": "",
+        "cw_active": "true",
+        "conf_authorized": "true",
+        "cfb_rule_deactivated": "",
+        "cfu_rule_deactivated": "",
+        "cfna_rule_deactivated": "",
+        "cfnr_rule_deactivated": ""
+    },
+    "registrations": [
+        {
+            "reg_id": 3,
+            "subs_id": 90,
+            "pod_name": "tas-0",
+            "reg_state": "REGISTERED",
+            "last_reg_time": "2026-02-18T14:01:19.564"
+        }
+    ],
+    "subscriber_id": 90
+}',)

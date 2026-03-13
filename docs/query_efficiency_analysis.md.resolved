@@ -1,0 +1,147 @@
+# Query Builder Efficiency Analysis — 1M Subscribers
+
+## Current Architecture Summary
+
+| Component | Detail |
+|-----------|--------|
+| **Query Engine** | Raw SQL via `cursor.execute()` → PostgreSQL |
+| **Tables Queried** | `SUBS_INFO`, `SUBS_REGISTRATION`, `MMTEL_SERVICES`, `SIP_SERVICES`, `CAMEL_SERVICES`, `ODB_SERVICES` |
+| **Join Strategy** | All tables join on `s.id = x.subs_id` (1:1 relationship) |
+| **Result Cap** | `LIMIT 100` hardcoded |
+| **Connection** | Django → PostgreSQL via `psycopg2` |
+
+---
+
+## What's GOOD (Will Scale to 1M) ✅
+
+### 1. Join Columns Are Fully Indexed
+Every `subs_id` column has a **UNIQUE btree index**:
+```
+SUBS_REGISTRATION_subs_id_key  UNIQUE btree (subs_id)
+MMTEL_SERVICES_subs_id_key     UNIQUE btree (subs_id)
+SIP_SERVICES_subs_id_key       UNIQUE btree (subs_id)
+CAMEL_SERVICES_subs_id_key     UNIQUE btree (subs_id)
+ODB_SERVICES_subs_id_key       UNIQUE btree (subs_id)
+```
+**Impact**: JOINs across all 6 tables = O(log n) per join. For 1M rows, each join is ~20 index lookups. **No full table scans for joins**.
+
+### 2. MSISDN Lookup (Single Subscriber) Is Fast
+```
+"idx_msisdn"  btree (msisdn)
+"uq_msisdn"   UNIQUE btree (msisdn)
+```
+**Impact**: Individual subscriber lookup via `GetSubscriberDetails(msisdn)` = **< 1ms** regardless of table size.
+
+### 3. LIMIT 100 Caps Output
+The query builder always appends `LIMIT 100`, so even a broad filter ("show all LTE subscribers") won't dump 500K rows into memory.
+
+### 4. 1:1 Table Design (No Cartesian Explosion)
+Each subscriber has exactly ONE row in each service table. JOINs won't multiply rows.
+
+---
+
+## What's RISKY (Potential Bottlenecks at 1M) ⚠️
+
+### 1. No Indexes on WHERE Clause Columns
+
+The query builder filters on columns like `subs_type`, `reg_state`, `cfu_rule_deactivated`, `oip`, `icb_active`, etc. — **none of these have indexes**.
+
+| Filter | Column | Table | Index? |
+|--------|--------|-------|--------|
+| Subscriber Type | `subs_type` | SUBS_INFO | ❌ No |
+| Registration State | `reg_state` | SUBS_REGISTRATION | ❌ No |
+| Country Code | `country_code` | SUBS_INFO | ❌ No |
+| Pod Name | `pod_name` | SUBS_REGISTRATION | ❌ No |
+| CFU Active | `cfu_rule_deactivated` | MMTEL_SERVICES | ❌ No |
+| OIP/OIR/TIP/TIR | `oip`, `oir`, etc. | MMTEL_SERVICES | ❌ No |
+| ICB/DND/ACR | `icb_active`, etc. | SIP_SERVICES | ❌ No |
+
+**Impact at 1M**: A query like _"Show all LTE Postpaid subscribers with CFU active"_ would require:
+1. Sequential scan on SUBS_INFO (1M rows) to filter `subs_type = '12'`
+2. JOIN to MMTEL_SERVICES (1M rows) to check `cfu_rule_deactivated IS NULL`
+3. **Estimated time: 2-5 seconds** on typical hardware
+
+### 2. Multi-Table JOIN Without Pre-Filtering
+
+Currently, the query JOINs up to 6 tables BEFORE filtering. For complex queries (e.g., filtering on MMTEL + SIP + ODB simultaneously):
+
+```sql
+SELECT s.msisdn, s.cname, s.subs_type, r.last_reg_time, r.pod_name
+FROM "SUBS_INFO" s 
+LEFT JOIN "SUBS_REGISTRATION" r ON s.id = r.subs_id 
+JOIN "MMTEL_SERVICES" m ON s.id = m.subs_id 
+JOIN "SIP_SERVICES" sip ON s.id = sip.subs_id
+WHERE m.oip = 'true' AND sip.icb_active = 'true'
+LIMIT 100
+```
+
+PostgreSQL's query planner should optimize this (push filters before joins), but without indexes on `oip` and `icb_active`, it still results in **sequential scans on 1M-row service tables**.
+
+### 3. `cursor.fetchall()` Loads All Results Into Memory
+
+```python
+results = [dict(zip(columns, row)) for row in cursor.fetchall()]
+```
+With `LIMIT 100`, this is fine. But if the limit is ever raised (e.g., for exports), fetching 100K rows as Python dicts = ~100MB in memory.
+
+### 4. Dashboard Stats: `COUNT(*)` on Full Tables
+
+```python
+cursor.execute('SELECT COUNT(*) FROM "SUBS_INFO"')
+cursor.execute('SELECT COUNT(*) FROM "SUBS_REGISTRATION" WHERE reg_state = \'REGISTERED\'')
+cursor.execute('SELECT subs_type, COUNT(*) FROM "SUBS_INFO" GROUP BY subs_type')
+```
+At 1M rows: `COUNT(*)` = **200-500ms** each (sequential scan). This runs on every dashboard page load.
+
+---
+
+## Estimated Performance at 1M Subscribers
+
+| Query Type | Current (1 row) | At 1M | Acceptable? |
+|-----------|-----------------|-------|-------------|
+| Single MSISDN Lookup | < 1ms | **< 1ms** | ✅ Yes |
+| Simple filter (1 field, indexed) | < 1ms | **< 50ms** | ✅ Yes |
+| Simple filter (1 field, NOT indexed) | < 1ms | **2-5s** | ⚠️ Slow |
+| Complex filter (3+ fields, multi-join) | < 1ms | **5-15s** | ❌ Too slow |
+| Dashboard COUNT(*) | < 1ms | **200-500ms** | ⚠️ Acceptable |
+| Dashboard GROUP BY | < 1ms | **500ms-1s** | ⚠️ Acceptable |
+
+---
+
+## Recommendations to Handle 1M Subscribers
+
+### Quick Wins (No code changes needed — just DB admin)
+
+```sql
+-- Add indexes on frequently filtered columns
+CREATE INDEX idx_subs_type ON "SUBS_INFO" (subs_type);
+CREATE INDEX idx_country_code ON "SUBS_INFO" (country_code);
+CREATE INDEX idx_reg_state ON "SUBS_REGISTRATION" (reg_state);
+CREATE INDEX idx_pod_name ON "SUBS_REGISTRATION" (pod_name);
+
+-- Service table boolean flags
+CREATE INDEX idx_mmtel_oip ON "MMTEL_SERVICES" (oip);
+CREATE INDEX idx_mmtel_cfu ON "MMTEL_SERVICES" (cfu_rule_deactivated);
+CREATE INDEX idx_sip_icb ON "SIP_SERVICES" (icb_active);
+CREATE INDEX idx_sip_dnd ON "SIP_SERVICES" (dnd_rule_deactivated);
+```
+
+**Impact**: Reduces most filter queries from **2-5s → < 100ms**.
+
+### Medium Effort (Code changes)
+
+1. **Cache Dashboard Stats**: The [get_dashboard_stats()](file:///home/cdot/ims-tas/testing-repo-v4/testing-repo-v4/core/analytics.py#274-322) COUNT queries can be cached for 5 mins since subscriber counts don't change every second
+2. **Pagination**: Replace `LIMIT 100` with proper offset-based pagination for export use cases
+3. **Connection Pooling**: Use `django-db-connection-pool` or PgBouncer for concurrent users
+
+### Long-Term (Architecture changes, if needed beyond 1M)
+
+1. **Materialized Views**: Pre-join the 6 tables into one flat view, refresh periodically
+2. **PostgreSQL Partitioning**: Partition `SUBS_INFO` by `subs_type` or `country_code`
+3. **Read Replicas**: Route analytics queries to a read replica
+
+---
+
+## Verdict
+
+> The current approach is **efficient enough for 1M subscribers** with one prerequisite: **add indexes on the filtered columns**. The join strategy is sound (1:1 relationships, all join keys indexed), the result cap prevents memory issues, and PostgreSQL's query planner handles the rest. Without the WHERE-clause indexes, complex queries will be slow (5-15s); with them, everything stays under 100ms.

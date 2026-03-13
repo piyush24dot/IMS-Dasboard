@@ -1,0 +1,21 @@
+# Environment
+.env
+
+# Python
+*.pyc
+__pycache__/
+*.py[cod]
+
+# Database
+db.sqlite3
+
+# IDE
+.vscode/
+.idea/
+
+# Static and logs
+staticfiles/
+logs/
+
+# Build artifacts
+*.tar.gz

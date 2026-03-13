@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pods - Office Suite{% endblock %}
+
+{% block content %}
+<div class="dashboard-light">
+    <div class="dashboard-container">
+        <a href="{% url 'home' %}" class="link"
+            style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; font-weight: 600; font-size: 0.875rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6" />
+            </svg>
+            Back to Dashboard
+        </a>
+        <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <div>
+                <h1 style="margin: 0; font-size: 1.875rem; font-weight: 700;">Kubernetes Pods</h1>
+                <p style="margin: 0.5rem 0 0; color: var(--color-text-muted);">Manage and monitor your TAS cluster pods
+                </p>
+            </div>
+            <div class="live-indicator">
+                <span class="pulse pulse-running"></span>
+                LIVE STATUS
+            </div>
+        </header>
+
+        <div class="pod-grid">
+            {% for pod in pods %}
+            <div class="pod-card {{ pod.status|lower }}">
+                <div class="carousel-header">
+                    <div class="pod-name">{{ pod.name }}</div>
+                    <span class="status-badge status-{{ pod.status|lower }}">{{ pod.status }}</span>
+                </div>
+
+                <div class="node-info-tag">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                        <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                        <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                        <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                    </svg>
+                    {{ pod.node }}
+                </div>
+
+                <div class="metric-section">
+                    <div class="gauge-container">
+                        <div class="gauge-label">
+                            <span>CPU</span>
+                            <span>{{ pod.cpu }}</span>
+                        </div>
+                        <div class="gauge-track">
+                            <div class="gauge-fill" style="width: {{ pod.cpu_percent }}%;"></div>
+                        </div>
+                    </div>
+                    <div class="gauge-container">
+                        <div class="gauge-label">
+                            <span>MEMORY</span>
+                            <span>{{ pod.memory }}</span>
+                        </div>
+                        <div class="gauge-track">
+                            <div class="gauge-fill" style="width: {{ pod.mem_percent }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pod-meta">
+                    <span>IP: {{ pod.ip }}</span>
+                    <span>Restarts: {{ pod.restarts }}</span>
+                </div>
+            </div>
+            {% empty %}
+            <p>No pods found.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
